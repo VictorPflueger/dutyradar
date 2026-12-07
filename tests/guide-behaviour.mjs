@@ -13,7 +13,8 @@
 //   address   ?guide=0 keeps it closed; ?guide=present opens the talk track; in either language
 //   content   the How it works chapter explains each key figure in a row of its own: the name as on its
 //             tile, what it measures, and the value the tile shows once a person approves the merge; two
-//             chapters walk the ladder from law to decision, a sentence per rung with its count; What is
+//             chapters walk the ladder from law to decision, a sentence per rung with its count, word for
+//             word as the ladder in js/explain.js defines it (A2: one source for both guides); What is
 //             real names each assumption with its reason; and the talk track has one line per step, each
 //             starting with that step's name, which opens a list, the comparison and the derivation and
 //             says where the relief rests on an assumption
@@ -185,6 +186,11 @@ try {
       const fmtN = (x) => new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB").format(x);
       const unlisted = rungs.filter((r) => !ladderRows.some((row) => row.includes(fmtN(r.value))));
       check(g.chapters.join() === "what,how,law,decision,real,present" && rungs.length === 10 && ladderRows.length === 10 && !unlisted.length, `content: the ${lang === "en" ? "English" : "German"} guide walks the ladder from law to decision, a row per rung with its count (${g.chapters.join(", ")})${unlisted.length ? `; missing: ${unlisted.map((r) => r.id).join(", ")}` : ""}`);
+      // A2: both guides explain the terms in the ladder's own words, drawn from js/explain.js, not written twice.
+      const flat = (x) => String(x).replace(/\u00ad/g, "").replace(/\s+/g, " ").trim();
+      const same = rungs.map((r) => flat(`${r.count} ${r.term}${r.def}`));
+      const differ = ladderRows.filter((row, i) => row !== same[i]);
+      check(!differ.length, `content: the ${lang === "en" ? "English" : "German"} guide's ten terms read word for word as the ladder defines them${differ.length ? `; off: ${differ.slice(0, 2).join(" | ")}` : ""}`);
       const assumed = lang === "de" ? /angenommen/i : /assumed/i;
       const real = g.real.join(" | ");
       check(assumed.test(real) && real.includes(fmtN(F.businesses)) && /0[.,]50/.test(real) && /250[.,]000/.test(real), `content: the ${lang === "en" ? "English" : "German"} What is real names each assumption with its reason: the businesses filing both, €0.50, 2 minutes, €250,000`);

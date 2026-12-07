@@ -20,7 +20,8 @@ jobs:
   tests:
     name: Figures, files, lean, Vici's checks, and the prototype in Chromium
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 2.3.0 measures the layout at five window sizes in both themes; a full run took 16 minutes on a laptop.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:

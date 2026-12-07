@@ -110,7 +110,7 @@ const expect = [
   [k(4, "merge"), [203, 745, 0, mergeRelief, "decided_merge", 1, 0, 107]],
   [k(4, "register_retrieval"), [203, 745, 0, mergeRelief, "decided_register_retrieval", 1, 0, 107]],
   [k(4, "keep"), [203, 745, mergeRelief, null, "decided_keep", 0, null, 107]],
-  // A decision belongs to the last step: back at "It prices" the relief is at stake again.
+  // A decision belongs to the last step: back at "Pricing" the relief is at stake again.
   [k(3, "merge"), before]
 ];
 const bad = expect.filter(([got, [twice, of, stake, was, note, cut, cutWas, target]]) => got.twice.value !== twice || got.twice.of !== of || !close(got.stake.value, stake) || (was === null ? got.stake.was !== null : !close(got.stake.was, was)) || got.stake.note !== note || got.cut.value !== cut || got.cut.was !== cutWas || got.cut.of !== target);

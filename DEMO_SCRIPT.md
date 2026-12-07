@@ -7,7 +7,7 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 1. Open <https://victorpflueger.github.io/dutyradar/> in a new tab: the guide opens by itself. For German, add `?lang=de`.
 2. `?guide=present` opens the talk track directly; `?guide=0` skips the guide.
 3. Close the guide with Start. Back to the start, the arrow right of the steps, clears a decision.
-4. Wherever the page waits, a bar under the story says “Your turn” and holds the one button, which names where it leads, such as “Next: It reads”: it runs the agent to the next step and stops there. A merlot ring pulses around the button three times, then stays as a frame. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
+4. Wherever the page waits, a bar under the story says “Your turn” and holds the one button, which names where it leads, such as “Next: Reading”: it runs the agent to the next step and stops there. A merlot ring pulses around the button three times, then stays as a frame. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
 5. Every count is a button. It opens what it counts beside the story and marks its laws on the map; Esc closes it. What each number counts, beside the steps, opens the ladder from law to decision.
 6. Keys: 1 to 5 for the steps, the arrows, Space for the button in the bar, Home for the start, Esc to close a list.
 7. Once loaded the page needs no network: it talks to no server.
@@ -16,11 +16,11 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 
 | Step | Do | Say |
 |---|---|---|
-| 1 The target | Point at the three figures. | "The target: a third fewer reporting duties. At stake: up to €1.51m a year." |
-| 2 It reads | Press Next, then open “745 duties”. | "Each count opens what it counts: here every duty, with its sentence." |
-| 3 Asked twice | Open “Compare”. | "The same items in both reports; the same businesses are assumed." |
-| 4 It prices | Press “Where does this figure come from?”. | "The federal method, step by step. Assumed: all 22,217 file both." |
-| 5 You decide | Click Approve merge. | "Only a person approves. Reporting duties cut: 1 of 107." |
+| 1 Target | Point at the three figures. | "The target: a third fewer reporting duties. At stake: up to €1.51m a year." |
+| 2 Reading | Press Next, then open “745 duties”. | "Each count opens what it counts: here every duty, with its sentence." |
+| 3 Matching | Open “Compare and check”. | "An overlap prompts a check: of five criteria, four are open." |
+| 4 Pricing | Press the merge's amount. | "What happens, who acts, and where does it come from? Assumed: all 22,217 file both." |
+| 5 Decision | Click Approve merge. | "Only a person approves. Reporting duties cut: 1 of 107." |
 
 To close: "47 more clusters are waiting. The agent finds them, people decide."
 
@@ -28,21 +28,25 @@ To close: "47 more clusters are waiting. The agent finds them, people decide."
 
 | Schritt | Tun | Sagen |
 |---|---|---|
-| 1 Das Ziel | Auf die drei Kennzahlen zeigen. | „Ein Drittel weniger Meldepflichten. Es geht um bis zu 1,51 Mio. € im Jahr.“ |
-| 2 Er liest | Weiter drücken, dann „745 Pflichten“ öffnen. | „Jede Zahl öffnet, was sie zählt: hier jede Pflicht mit ihrem Satz.“ |
-| 3 Doppelt gefragt | „Vergleich“ öffnen. | „Gleiche Angaben, beide Meldungen; dieselben Unternehmen sind angenommen.“ |
-| 4 Er bepreist | „Woher kommt diese Zahl?“ drücken. | „Die Methode des Bundes. Angenommen: Alle 22.217 melden doppelt.“ |
-| 5 Sie entscheiden | Zusammenlegen freigeben klicken. | „Nur ein Mensch gibt frei. Gestrichene Meldepflichten: 1 von 107.“ |
+| 1 Ziel | Auf die drei Kennzahlen zeigen. | „Ein Drittel weniger Berichtspflichten. Es geht um bis zu 1,51 Mio. € im Jahr.“ |
+| 2 Erfassung | Weiter drücken, dann „745 Pflichten“ öffnen. | „Jede Zahl öffnet, was sie zählt: hier jede Pflicht mit ihrem Satz.“ |
+| 3 Abgleich | „Vergleich und Prüfung“ öffnen. | „Eine Überschneidung wird geprüft: Vier von fünf Kriterien sind offen.“ |
+| 4 Bepreisung | Den Betrag beim Zusammenlegen drücken. | „Was passiert, wer handelt, und woher kommt der Betrag? Angenommen: Alle 22.217 melden doppelt.“ |
+| 5 Entscheidung | Zusammenlegen freigeben klicken. | „Nur ein Mensch gibt frei. Gestrichene Berichtspflichten: 1 von 107.“ |
 
 Zum Schluss: „47 weitere Bündel warten. Der Agent findet sie, Menschen entscheiden.“
 
 ## Questions a first look raises
 
-**Is a cluster the same as a law?** No. A law holds duties. A cluster holds duties from at least two laws, or to at least two recipients, that the agent judged to ask the same addressees for overlapping items. The 48 clusters hold 203 of the 745 duties. “48 clusters” in step 3 lists them all, the priced one first.
+**Is a cluster the same as a law?** No. A law holds duties. A cluster holds duties from at least two laws, or to at least two recipients, that the agent judged to ask the same addressees for overlapping items. The 48 clusters hold 203 of the 745 duties. Overlaps, the first key figure, lists them all with the five rules, the priced one first.
+
+**Is a cluster a list of cuts?** No. An overlap prompts a check; only an approval cuts a duty. Of the 203 duties in clusters, 100 share more than master data; 2 are priced. Before a cut, five criteria apply; for the priced pair four are open. The 16 clusters that share only master data are rather candidates for once-only.
 
 **How were the 31 laws chosen?** By hand, for this demo: a slice of five topic areas full of business reporting and documentation duties, from statistics to trade regulation. The agent didn't find them; it reads every sentence in them.
 
-**What is the difference between a duty and a reporting duty?** A duty is anything a law makes someone do. A reporting duty is one type of duty: report something to an authority. It is the type the target cuts by a third; 320 of the 745 duties are reporting duties.
+**What is the difference between a duty and a reporting duty?** A duty is anything a law makes someone do. A reporting duty is one of six duty types: send an authority information of one's own accord, as notifications, registrations and the statistics acts' duty to answer surveys do. It is the type the target cuts by a third; 320 of the 745 duties are reporting duties.
+
+**Which duty types does the radar count?** Six, after PflichtenLichten: reporting, information, proof, documentation, control and evaluation duties. The ladder's table counts each at businesses and the administration. The target counts reporting duties, a third of 320, and documentation duties, half of 94; the radar counts the administration's 43 reporting duties in and leaves out information given on request.
 
 **Do the same businesses really file both reports?** That is assumed, not shown. The trade report asks businesses in trade and services; the production report asks producing sites, monthly those with 50 or more persons. Public counts cap the businesses in both at 22,217; the relief assumes all of them, so it reads “up to”. “Compare” shows the law's text.
 
@@ -52,23 +56,25 @@ Zum Schluss: „47 weitere Bündel warten. Der Agent findet sie, Menschen entsch
 
 ## Other questions
 
-**Is this the law in force?** The texts are the consolidated versions from gesetze-im-internet.de as of 19 November 2026, not the official version; the Federal Law Gazette is. The wording in the dossier is a draft for legal drafters and says so.
+**Is this the law in force?** Consolidated texts from gesetze-im-internet.de as of 19 November 2026, not the official version. The dossier's wording is a draft and says so.
 
-**Is an AI model called?** Not in this showcase. The agent's run is a replay of a run written by hand for release 1.0.0; the engines computed every figure in it. Release 1.0.0 has a live mode that runs the same agent against a model API.
-
-**What about data protection?** There is no personal data: public law texts, a simulated register, and nothing is sent.
+**Is an AI model called?** Not here: the agent's run is a replay of a run written by hand for release 1.0.0, whose engines computed every figure. Release 1.0.0 also has a live mode.
 
 **And the AI Act?** Human oversight is built in: the agent proposes, a person decides and gives a reason, and only an approval reaches the dossier. The check of its risk class is still open.
 
-**Why only one cluster?** It is the most promising of 48. The other 47 are in the list of clusters with their laws, shared items and confidence, each marked “not priced in this run”.
+**Why only one cluster?** It was chosen for this demo: the only cluster whose duties all fall due monthly and come from two acts. No ranking stands behind it. The other 47 are in the list of clusters, each marked “not priced in this run”.
 
 ## Fragen beim ersten Hinsehen
 
-**Ist ein Bündel dasselbe wie eine Vorschrift?** Nein. Eine Vorschrift enthält Pflichten. Ein Bündel hält Pflichten aus mindestens zwei Vorschriften oder an mindestens zwei Empfänger, die laut Agent dieselben Adressaten nach überlappenden Angaben fragen. Die 48 Bündel halten 203 der 745 Pflichten. „48 Bündel“ in Schritt 3 listet alle auf, das bepreiste zuerst.
+**Ist ein Bündel dasselbe wie eine Vorschrift?** Nein. Eine Vorschrift enthält Pflichten. Ein Bündel hält Pflichten aus mindestens zwei Vorschriften oder an mindestens zwei Empfänger, die laut Agent dieselben Adressaten nach sich überschneidenden Angaben fragen. Die 48 Bündel halten 203 der 745 Pflichten. Überschneidungen, die erste Kennzahl, listet alle mit den fünf Regeln auf, das bepreiste zuerst.
+
+**Ist ein Bündel eine Streichliste?** Nein. Eine Überschneidung löst eine Prüfung aus; gestrichen wird erst nach einer Freigabe. Von den 203 Pflichten in Bündeln teilen 100 mehr als Stammdaten; 2 sind bepreist. Vor einer Streichung gelten fünf Prüfkriterien; für das bepreiste Paar sind vier offen. Die 16 Bündel, die nur Stammdaten teilen, sind eher Kandidaten für Once-Only.
 
 **Wie wurden die 31 Vorschriften ausgewählt?** Von Hand, für diese Demo: ein Ausschnitt aus fünf Themen mit vielen Melde- und Dokumentationspflichten der Wirtschaft, von der Statistik bis zum Gewerberecht. Der Agent hat sie nicht gefunden; er liest jeden Satz darin.
 
-**Was unterscheidet eine Pflicht von einer Meldepflicht?** Eine Pflicht ist alles, was eine Vorschrift jemandem auferlegt. Eine Meldepflicht ist eine Art von Pflicht: einer Behörde etwas melden. Diese Art kürzt das Ziel um ein Drittel; 320 der 745 Pflichten sind Meldepflichten.
+**Was unterscheidet eine Pflicht von einer Berichtspflicht?** Eine Pflicht ist alles, was eine Vorschrift jemandem auferlegt. Eine Berichtspflicht ist eine von sechs Pflichtarten: einer Behörde von sich aus Angaben übermitteln, wie es Melde-, Anzeige- und Mitteilungspflichten und die statistische Auskunftspflicht verlangen. Diese Art kürzt das Ziel um ein Drittel; 320 der 745 Pflichten sind Berichtspflichten.
+
+**Welche Pflichtarten zählt das Radar?** Sechs, angelehnt an PflichtenLichten: Berichts-, Informations-, Nachweis-, Dokumentations-, Kontroll- und Evaluierungspflichten. Die Tabelle auf der Leiter zählt jede an Unternehmen und Verwaltung. Das Ziel zählt Berichtspflichten, ein Drittel von 320, und Dokumentationspflichten, die Hälfte von 94; das Radar zählt die 43 Berichtspflichten der Verwaltung mit und lässt Auskünfte auf Verlangen weg.
 
 **Geben wirklich dieselben Unternehmen beide Meldungen ab?** Das ist angenommen, nicht belegt. Die Handelsmeldung fragt Unternehmen in Handel und Dienstleistungen, die Produktionsmeldung produzierende Betriebe, monatlich die ab 50 tätigen Personen. Amtliche Zählungen begrenzen die Unternehmen in beiden auf 22.217; die Entlastung nimmt alle an und heißt deshalb „bis zu“. „Vergleich“ zeigt den Gesetzestext.
 
@@ -78,12 +84,10 @@ Zum Schluss: „47 weitere Bündel warten. Der Agent findet sie, Menschen entsch
 
 ## Weitere Fragen
 
-**Ist das geltendes Recht?** Die Texte sind die konsolidierten Fassungen von gesetze-im-internet.de vom 19. November 2026, nicht amtlich; maßgeblich ist das Bundesgesetzblatt. Der Text im Dossier ist ein Entwurf für die Legistik und als solcher gekennzeichnet.
+**Ist das geltendes Recht?** Konsolidierte Fassungen von gesetze-im-internet.de vom 19. November 2026, nicht amtlich. Der Text im Dossier ist ein gekennzeichneter Entwurf.
 
-**Wird ein KI-Modell aufgerufen?** In dieser Vorführung nicht. Der Lauf des Agenten ist ein nachgespielter, von Hand geschriebener Lauf aus Release 1.0.0; jede Zahl darin haben die Rechenmodule berechnet. Release 1.0.0 hat einen Live-Modus, der denselben Agenten mit einer Modell-API betreibt.
-
-**Und der Datenschutz?** Es gibt keine personenbezogenen Daten: öffentliche Gesetzestexte, ein simuliertes Register, und nichts wird versendet.
+**Wird ein KI-Modell aufgerufen?** Hier nicht: Der Lauf ist ein nachgespielter, von Hand geschriebener Lauf aus Release 1.0.0, dessen Rechenmodule jede Zahl berechnet haben. Release 1.0.0 hat auch einen Live-Modus.
 
 **Und die KI-Verordnung?** Menschliche Aufsicht ist eingebaut: Der Agent schlägt vor, ein Mensch entscheidet mit Begründung, und nur eine Freigabe gelangt ins Dossier. Die Prüfung der Risikoklasse steht noch aus.
 
-**Warum nur ein Bündel?** Es ist das vielversprechendste von 48. Die anderen 47 stehen in der Liste der Bündel mit ihren Vorschriften, gemeinsamen Angaben und ihrer Sicherheit, jedes als „in diesem Lauf nicht bepreist“.
+**Warum nur ein Bündel?** Es ist für diese Demo gewählt: das einzige Bündel, dessen Pflichten alle monatlich fällig sind und aus zwei Gesetzen stammen. Eine Rangfolge steht nicht dahinter. Die anderen 47 stehen in der Liste der Bündel, jedes als „in diesem Lauf nicht bepreist“.

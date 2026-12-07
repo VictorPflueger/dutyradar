@@ -71,7 +71,7 @@ export async function serveStatic(root, port) {
 export const NETWORK_NOISE = /Failed to load resource|net::ERR_|ERR_BLOCKED_BY_CLIENT|ERR_FAILED/;
 
 /** The windows the layout is tested in: a 1080p projector, a 1366 laptop, a 1280 × 720 share. */
-export const VIEWPORTS = [[1920, 1080], [1366, 768], [1280, 720]];
+export const VIEWPORTS = [[1920, 1080], [1536, 864], [1440, 900], [1366, 768], [1280, 720]];
 
 /**
  * A page on the prototype in a fresh context: theme and stored language set before the app runs,

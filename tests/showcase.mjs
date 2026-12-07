@@ -4,8 +4,8 @@
 //   steps     each of the five steps by click, by key (1 to 5, arrows, Home) and by address (?step=):
 //             its title, the step button marked current, the address following
 //   play      the bar under the story says what the page waits for ("Your turn: …") and its button,
-//             which names where it leads ("Next: It reads"), runs the agent to that step and stops there;
-//             while the agent works the bar says so and the button pauses; from "It prices" it goes
+//             which names where it leads ("Next: Reading"), runs the agent to that step and stops there;
+//             while the agent works the bar says so and the button pauses; from "Pricing" it goes
 //             straight to the decision, where the decision's own bar asks instead and the focus moves to
 //             the story, not to an option; the same in German; the button the page waits for carries
 //             Vici's vc-attention at once, loses it while the agent works and gets it back a few seconds
@@ -22,8 +22,13 @@
 //             only the keys Vici allows (the language and the theme, the guide's note for the tab)
 //   language  EN | DE switches every visible word without a reload, also while the agent works; the address
 //             and the browser keep the choice; ?lang= wins over the stored choice
-//   layout    at 1920 × 1080, 1366 × 768 and 1280 × 720, in English and German, light and dark, in
-//             all five steps and after a decision: nothing scrolls or overflows, no count leaves its tile,
+//   overlap   A1: at 1920 × 1080, 1536 × 864, 1440 × 900, 1366 × 768 and 1280 × 720, and at 1280 × 720 once
+//             more with text 1 % wider, in English and German, before and after each decision: no visible
+//             text box of the header, the key figures, the step bar or the law list's head overlaps
+//             another, and the law list's two column heads keep 8 px or more between them; a planted
+//             overlap is caught
+//   layout    at 1920 × 1080, 1536 × 864, 1440 × 900, 1366 × 768 and 1280 × 720, in English and German, light
+//             and dark, in all five steps and after a decision: nothing scrolls or overflows, no count leaves its tile,
 //             the bar that asks and the decision's buttons are in view, every option shows in full above
 //             the decision's bar, the header keeps one row; a list opened beside the story fits the screen
 //             below the steps and leaves the law map in view; at 375 px the page reflows without sideways
@@ -44,6 +49,8 @@ const F = S.factsOf(sandbox.window.DUTY_RADAR);
 const { recordIds } = await import(pathToFileURL(path.join(APP_ROOT, "tests/lib/ids.mjs")).href);
 const INV = (() => { const sb = { window: {} }; vm.createContext(sb); vm.runInContext(readFileSync(path.join(APP_ROOT, "data/inventory.js"), "utf8"), sb); return sb.window.DUTY_RADAR_INVENTORY; })();
 const IDS_OF_DATA = [...new Set([...recordIds(sandbox.window.DUTY_RADAR), ...INV.duties.map((d) => d.id), ...INV.discarded.map((d) => d.id), ...INV.clusters.map((c) => c.id), ...Object.keys(INV.populations)])];
+// The page counts the funnel and the duty types from the inventory once it has loaded it.
+F.counts = S.countsOf(INV);
 const W = { en: S.words(F, "en"), de: S.words(F, "de") };
 const IDS = S.STEP_IDS;
 
@@ -139,12 +146,13 @@ try {
   if (wanted("play")) {
     // What the bar asks at each step, as the brief words it; the button is named after the next step.
     const ASKS = {
-      en: [`Let the agent read the ${F.laws} laws.`, "See which duties ask for the same items twice.", "Let the agent price the options.", "Decide what goes into the dossier."],
-      de: [`Lassen Sie den Agenten die ${F.laws} Vorschriften lesen.`, "Sehen Sie, welche Pflichten dieselben Angaben doppelt abfragen.", "Lassen Sie den Agenten die Optionen bepreisen.", "Entscheiden Sie, was ins Dossier kommt."]
+      en: [`Let the agent read the ${F.laws} laws.`, "See which duties overlap in their items.", "Let the agent price the options.", "Decide what goes into the dossier."],
+      de: [`Lassen Sie den Agenten die ${F.laws} Vorschriften lesen.`, "Sehen Sie, welche Pflichten sich in ihren Angaben überschneiden.", "Lassen Sie den Agenten die Optionen bepreisen.", "Entscheiden Sie, was ins Dossier kommt."]
     };
-    const NEXT = { en: ["Next: It reads", "Next: Asked twice", "Next: It prices", "Next: You decide"], de: ["Weiter: Er liest", "Weiter: Doppelt gefragt", "Weiter: Er bepreist", "Weiter: Sie entscheiden"] };
+    // E2: the steps are named with nouns.
+    const NEXT = { en: ["Next: Reading", "Next: Matching", "Next: Pricing", "Next: Decision"], de: ["Weiter: Erfassung", "Weiter: Abgleich", "Weiter: Bepreisung", "Weiter: Entscheidung"] };
     const LEAD = { en: "Your turn:", de: "Sie sind dran:" };
-    const DECISION = { en: "Your turn: Approve an option and one reporting duty goes.", de: "Sie sind dran: Geben Sie eine Option frei, dann entfällt eine Meldepflicht." };
+    const DECISION = { en: "Your turn: Approve an option and one reporting duty goes; keeping both needs a reason.", de: "Sie sind dran: Eine Freigabe streicht eine Berichtspflicht; wer beide behält, begründet es." };
     for (const lang of ["en", "de"]) {
       const { page, ctx, errors } = await open(`?guide=0&speed=20&lang=${lang}`);
       const visits = [];
@@ -178,7 +186,7 @@ try {
     await p2.waitForTimeout(800);
     const still = await view(p2);
     const midway = paused.read;
-    check(!paused.playing && paused.index === 0 && paused.p > 0.2 && paused.p < 0.8 && midway > 0 && midway < F.laws && still.p === paused.p && still.read === midway && paused.play === "Next: It reads" && paused.ask.lead === "Your turn:", `play: Pause holds the reading at ${Math.round(paused.p * 100)} % with ${midway} of ${F.laws} laws read, and the bar asks again`);
+    check(!paused.playing && paused.index === 0 && paused.p > 0.2 && paused.p < 0.8 && midway > 0 && midway < F.laws && still.p === paused.p && still.read === midway && paused.play === "Next: Reading" && paused.ask.lead === "Your turn:", `play: Pause holds the reading at ${Math.round(paused.p * 100)} % with ${midway} of ${F.laws} laws read, and the bar asks again`);
     await p2.click("#play");
     await p2.waitForTimeout(600);
     check((await view(p2)).p > paused.p, "play: the button resumes where Pause left off");
@@ -227,7 +235,7 @@ try {
       }
       check(!wrong.length, `kpis: ${lang.toUpperCase()}, the three key figures at each step${wrong.length ? `; wrong: ${wrong.join(" | ")}` : ""}`);
       const where = await page.evaluate(() => [...document.querySelectorAll("[data-vc-kpi]")].map((el) => { const r = el.getBoundingClientRect(); return { name: el.dataset.vcKpi, top: r.top, left: r.left, right: r.right }; }));
-      check(where.length === 3 && where.every((t) => t.top < 40 && t.left > 1920 * 0.55) && where.map((t) => t.name).join() === "Asked twice,Relief at stake a year,Reporting duties cut", `kpis: ${lang.toUpperCase()}, the three tiles marked data-vc-kpi sit top right (${where.map((t) => `${t.name} at ${Math.round(t.left)} px`).join(", ")})`);
+      check(where.length === 3 && where.every((t) => t.top < 40 && t.left > 1920 * 0.55) && where.map((t) => t.name).join() === "Overlaps,Relief at stake a year,Reporting duties cut", `kpis: ${lang.toUpperCase()}, the three tiles marked data-vc-kpi sit top right (${where.map((t) => `${t.name} at ${Math.round(t.left)} px`).join(", ")})`);
       await ctx.close();
     }
   }
@@ -299,7 +307,7 @@ try {
     const mid = await view(page);
     await page.waitForFunction(() => window.dutyRadar.state.index === 1 && !window.dutyRadar.state.playing, null, { timeout: 15000 });
     const arrived = await view(page);
-    check(mid.playing && mid.twice.label === W.de.kpi.twice.label && mid.ask.lead === "Der Agent arbeitet." && mid.play === "Pause" && arrived.title === W.de.steps.reads.title && arrived.ask.what === "Sehen Sie, welche Pflichten dieselben Angaben doppelt abfragen." && tilesMatch(arrived, expected("de", 1)), "language: switching to German while the agent reads keeps it working, the bar says so in German, and it arrives in German");
+    check(mid.playing && mid.twice.label === W.de.kpi.twice.label && mid.ask.lead === "Der Agent arbeitet." && mid.play === "Pause" && arrived.title === W.de.steps.reads.title && arrived.ask.what === "Sehen Sie, welche Pflichten sich in ihren Angaben überschneiden." && tilesMatch(arrived, expected("de", 1)), "language: switching to German while the agent reads keeps it working, the bar says so in German, and it arrives in German");
     check(!errors.length, `language: no console error${errors.length ? `; ${errors.join("; ")}` : ""}`);
     await ctx.close();
   }
@@ -350,6 +358,67 @@ try {
   }
 
   // ---- layout ---------------------------------------------------------------------------------------------
+  // ---- overlap (A1) -------------------------------------------------------------------------------------------
+  if (wanted("overlap")) {
+    // Every visible line of text in the header (the key figures included), the step bar and the law list's
+    // heads, as the browser lays it out, and the gap between the two column heads of each half of the map.
+    const lines = (page) => page.evaluate(() => {
+      const out = [];
+      for (const sel of [".app-header", ".player", ".lawmap-head"]) for (const root of document.querySelectorAll(sel)) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(), k = 0; n; n = walker.nextNode(), k += 1) {
+          const el = n.parentElement;
+          if (!n.textContent.trim() || !el.getClientRects().length || el.closest(".vc-visually-hidden, .vc-tooltip, [hidden]")) continue;
+          const cs = getComputedStyle(el);
+          if (cs.visibility !== "visible" || Number(cs.opacity) === 0) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const b of range.getClientRects()) if (b.width > 0.5 && b.height > 0.5) out.push({ node: `${sel}#${k}`, who: `${n.textContent.trim().slice(0, 18)}`, l: b.left, r: b.right, t: b.top, b: b.bottom });
+        }
+      }
+      const gaps = [...document.querySelectorAll(".lawmap-head")].map((h) => Math.round((h.querySelector(".h-twice").getBoundingClientRect().left - h.querySelector(".h-duties").getBoundingClientRect().right) * 10) / 10);
+      return { out, gaps };
+    });
+    // Two lines overlap when they share more than 2 px both ways: glyph boxes may reach a pixel past a tight line.
+    const hits = ({ out }) => {
+      const found = [];
+      for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+        const a = out[i]; const b = out[j];
+        if (a.node !== b.node && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) found.push(`"${a.who}" × "${b.who}"`);
+      }
+      return found;
+    };
+    // The check catches what it is for: a column head pushed onto its neighbour.
+    {
+      const { page, ctx } = await open("?guide=0&lang=de", { width: 1280, height: 720 });
+      await page.evaluate(() => { for (const h of document.querySelectorAll(".lawmap-head .h-twice")) h.style.translate = "-48px 0"; });
+      const planted = await lines(page);
+      check(hits(planted).length > 0 && planted.gaps.every((g) => g < 8), `overlap: control: a column head pushed 48 px onto its neighbour is caught (${hits(planted).length} overlaps, gaps ${planted.gaps.join("/")} px)`);
+      await ctx.close();
+    }
+    const runs = [...VIEWPORTS.map(([width, height]) => ({ width, height, wider: false })), { width: 1280, height: 720, wider: true }];
+    for (const { width, height, wider } of runs) {
+      for (const lang of ["en", "de"]) {
+        const { page, ctx, errors } = await open(`?guide=0&lang=${lang}`, { width, height });
+        if (wider) await page.evaluate(() => { document.documentElement.style.letterSpacing = "0.01em"; });
+        const problems = [];
+        let least = Infinity;
+        for (const [i, decision] of [[0, null], [2, null], [4, "merge"], [4, "register_retrieval"], [4, "keep"]]) {
+          await page.evaluate(([n]) => { window.dutyRadar.restart(); window.dutyRadar.goTo(n); }, [i]);
+          if (decision) await page.click(`#decision [data-choice="${decision}"]`);
+          await page.waitForTimeout(450);
+          const m = await lines(page);
+          const h = hits(m);
+          if (h.length) problems.push(`${i + 1}${decision ? ` ${decision}` : ""}: ${h.slice(0, 3).join(", ")}`);
+          least = Math.min(least, ...m.gaps);
+          if (m.gaps.some((g) => g < 8)) problems.push(`${i + 1}${decision ? ` ${decision}` : ""}: column heads ${m.gaps.join("/")} px apart`);
+        }
+        check(!problems.length && !errors.length, `overlap: ${width} × ${height}${wider ? "+" : ""}, ${lang.toUpperCase()}: no text overlaps in the header, the key figures, the step bar or the law list's head, before and after each decision; the column heads at least ${least} px apart${problems.length ? `; ${problems.join("; ")}` : ""}${errors.length ? `; errors: ${errors.join("; ")}` : ""}`);
+        await ctx.close();
+      }
+    }
+  }
+
   if (wanted("layout")) {
     const measure = (page) => page.evaluate(() => {
       const se = document.scrollingElement;
@@ -383,7 +452,7 @@ try {
     // Every size in both languages, light and dark; the tightest size once more with text set 1 % of an
     // em wider, as another browser may set it: CI's Chromium needed that room where Chrome here did not.
     const runs = [];
-    for (const [width, height] of VIEWPORTS) for (const lang of ["en", "de"]) for (const theme of width === 1366 ? ["light"] : ["light", "dark"]) runs.push({ width, height, lang, theme, wider: false });
+    for (const [width, height] of VIEWPORTS) for (const lang of ["en", "de"]) for (const theme of ["light", "dark"]) runs.push({ width, height, lang, theme, wider: false });
     for (const lang of ["en", "de"]) runs.push({ width: 1280, height: 720, lang, theme: "light", wider: true });
     for (const { width, height, lang, theme, wider } of runs) {
       {

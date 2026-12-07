@@ -3,7 +3,7 @@
 //   node tools/build-story.mjs --legacy <checkout of 7377619>
 // tests/figures.mjs checks every figure in it against the cost method and the counts against each other.
 window.DUTY_RADAR = {
- "version": "2.2.0",
+ "version": "2.3.0",
  "generatedFrom": {
   "release": "1.0.0",
   "commit": "7377619",
@@ -1294,6 +1294,42 @@ window.DUTY_RADAR = {
     "text": "(1) Für die Erhebungen besteht Auskunftspflicht. Auskunftspflichtig ist der Inhaber, die Inhaberin, der Leiter oder die Leiterin der in den §§ 2 bis 6a bezeichneten Betriebe und Unternehmen sowie der in § 7 Abs. 2 Nr. 4 bezeichneten Einheiten."
    }
   }
+ },
+ "quotes": {
+  "purpose": {
+   "id": "a-purpose",
+   "paragraph": "hdldlstatg-p1",
+   "section": "§ 1",
+   "abbr": "HdlDlStatG",
+   "url": "https://www.gesetze-im-internet.de/hdldlstatg/__1.html",
+   "text": "(1) Die in diesem Gesetz geregelten statistische Erhebungen dienen 1. der Darstellung der Struktur und der Entwicklung im Handel und im Dienstleistungsbereich und der Ermittlung ihrer wirtschaftlichen Bedeutung sowie 2. der Erfüllung von Berichtspflichten nach dem Recht der Europäischen Union."
+  },
+  "register": [
+   {
+    "id": "r-register",
+    "paragraph": "bstatg_1987-p13",
+    "section": "§ 13",
+    "abbr": "BStatG",
+    "url": "https://www.gesetze-im-internet.de/bstatg_1987/__13.html",
+    "text": "(1) Das Statistische Bundesamt führt zur Vorbereitung und Erstellung von Bundesstatistiken sowie für Auswertungszwecke ein Unternehmensregister für statistische Verwendungszwecke (Statistikregister)"
+   },
+   {
+    "id": "r-take",
+    "paragraph": "statregg-p8",
+    "section": "§ 8",
+    "abbr": "StatRegG",
+    "url": "https://www.gesetze-im-internet.de/statregg/__8.html",
+    "text": "(1) Soweit Rechtsvorschriften des Bundes, die eine Wirtschafts- oder Umweltstatistik anordnen, Erhebungsmerkmale bestimmt haben, die Merkmalen im Statistikregister entsprechen, dürfen die statistischen Ämter der Länder und das Statistische Bundesamt Angaben zu diesen Merkmalen aus dem Statistikregister übernehmen und insoweit von einer Erhebung absehen."
+   },
+   {
+    "id": "r-monthly",
+    "paragraph": "vwdvg_2010-p1",
+    "section": "§ 1",
+    "abbr": "VwDVG",
+    "url": "https://www.gesetze-im-internet.de/vwdvg_2010/__1.html",
+    "text": "(1) Die Finanzbehörden und die Bundesagentur für Arbeit übermitteln dem Statistischen Bundesamt und den statistischen Ämtern der Länder für die in Absatz 2 bestimmten Zwecke monatlich die bei ihnen vorhandenen Daten nach Maßgabe der §§ 2 und 3 und der nach § 5 erlassenen Rechtsverordnung."
+   }
+  ]
  },
  "check": {
   "blocked": "§ 9 ProdGewStatG Absatz 1 wird aufgehoben; die Angaben werden binnen 10 Tagen nach Monatsende mit der Meldung nach § 11 HdlDlStatG Absatz 1 übermittelt. [Entwurf, rechtlich zu prüfen]",

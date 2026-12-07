@@ -11,10 +11,31 @@
 //   links       DR-04: at step 3 the story's "48 clusters" highlights exactly the laws with duties in clusters
 //               and opens the cluster list; the cluster's name highlights exactly its two laws
 //   tile-story  DR-04: selecting a law tells in the story how it relates to the step, in both languages
-//   compare     DR-05: both laws' scope sections, A and B as on the map and in the story, and whether the
-//               same businesses are shown or assumed, in both languages
+//   compare     DR-05, A3: first the five criteria a cut must meet, each with its status in words (shown,
+//               assumed, open; the person's approval shown once decided), the binding one quoting § 1
+//               HdlDlStatG; then both laws' scope sections, A and B as on the map and in the story, and
+//               whether the same businesses are shown or assumed; at the options one line sums the
+//               criteria up and opens them; in both languages
 //   derive      DR-06: the key figure and each option open their derivation: every input with its kind and
-//               source, the five activities, the 12 minutes, the arithmetic, the rounding, the sensitivity
+//               source, the five activities, the 12 minutes, the arithmetic, the rounding, the sensitivity;
+//               keeping both opens its own panel, 0 € and why it needs a decision
+//   chain       A2: step 1 shows the chain from laws to duty types without a click, its counts the data's, each
+//               opening its rung on the ladder, marked and in view; the law list's head adds only the date
+//   target      A2, E3: the official targets with their sources and one sentence on what the radar counts,
+//               its counts opening what they count
+//   auskunft    A2: where the law text says "Auskunftspflicht", at step 3 and in the comparison, one line says
+//               why the radar counts it as a reporting duty
+//   clusters    A3: the cluster list says a cluster is no list of cuts, states the five rules, shows every
+//               duty of every cluster with all its items, the shared ones marked, and filters to those
+//               sharing more than master data; the ladder's clusters rung states the same rules
+//   step3       A3, E4: the funnel of counts at step 3, each opening what it counts; one cluster, A and B,
+//               why this one and the others not priced; no "most promising" on any step; the key figures
+//               named as E4 says
+//   options     A4: each option names its rulebook or register and who acts at its bar, its amount opens
+//               it, "keep both" included; each option's panel begins with what happens, an example, the
+//               duties with their sections, the rulebook or register, who acts and what is assumed or open;
+//               the merge's draft and the register's name carry a note to check, at the option and in the
+//               dossier
 //   kpis        DR-06: "up to" before the relief at stake while the overlap is assumed, the assumption marked
 //               where it is used, in both languages
 //   affected    DR-07: who carries the duty and how many, at steps 3 to 5, equal to the data, and moved by a
@@ -31,7 +52,7 @@ const out = await outDir("panels");
 const server = await serveStatic(APP_ROOT, 8471);
 const browser = await launchBrowser();
 const open = (lang, size = [1280, 720], theme = "light") => openPage(browser, server.base, `?guide=0&lang=${lang}`, { width: size[0], height: size[1], theme });
-const CASES = ["names", "legend", "lists", "keys", "links", "tile-story", "compare", "derive", "kpis", "affected", "addressees"];
+const CASES = ["names", "legend", "lists", "keys", "links", "tile-story", "compare", "derive", "kpis", "affected", "addressees", "chain", "target", "auskunft", "clusters", "step3", "options"];
 const ran = [];
 const fmt = (x, lang) => new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB").format(x);
 const twiceLaws = D.norms.filter((n) => n.clustered > 0).map((n) => n.id).sort();
@@ -189,9 +210,9 @@ try {
       const { page, ctx, errors } = await open(lang);
       await atStep(page, 2);
       const forty = await page.$$eval('#story-text button.count[data-open="clusters"]', (bs) => bs.map((b) => b.textContent));
-      const p = await openFrom(page, `#story-text button.count[data-open="clusters"] >> text=/${fmt(48, lang)}/`);
+      const p = await openFrom(page, '#story-text button.count[data-open="clusters"]');
       const hl = (await mapState(page)).hl;
-      check(p.kind === "clusters" && JSON.stringify(hl) === JSON.stringify(twiceLaws), `links: ${NAME[lang]}: "${forty.find((t) => t.includes("48"))}" in the story opens the cluster list and highlights exactly the ${twiceLaws.length} laws with duties in clusters (${hl.length} highlighted)`);
+      check(p.kind === "clusters" && JSON.stringify(hl) === JSON.stringify(twiceLaws), `links: ${NAME[lang]}: "${forty[0]}" in the story opens the cluster list and highlights exactly the ${twiceLaws.length} laws with duties in clusters (${hl.length} highlighted)`);
       await closePanel(page);
       const cleared = (await mapState(page)).hl;
       const name = await openFrom(page, '#agent-text button.count[data-open="compare"]');
@@ -251,7 +272,29 @@ try {
       const headsOk = c.heads.length === 2 && c.heads.every((h) => want[D.cluster.members.find((m) => h.text.includes(S.plain(S.lawName(m.norm, lang))))?.norm] === h.pair);
       check(p.kind === "compare" && headsOk, `compare: ${NAME[lang]}: two columns, A and B, named as on the map (${c.heads.map((h) => `${h.pair} ${h.text}`).join(" | ")})`);
       check(c.who.some((h) => h.endsWith("hdldlstatg/__3.html")) && c.who.some((h) => h.endsWith("prodgewstatg/__1.html")) && c.who.some((h) => h.endsWith("prodgewstatg/__2.html")), `compare: ${NAME[lang]}: who must report, from the scope sections of both laws (${c.who.map((h) => h.split("/").slice(-2).join("/")).join(", ")})`);
-      check(["who", "what", "when", "whom", "agent", "law", "check"].every((r) => c.rows.includes(r)), `compare: ${NAME[lang]}: who, what, how often, to whom, the agent's reading, what the law text shows and what to check before a merge (${c.rows.join(", ")})`);
+      check(["who", "what", "when", "whom", "agent", "law", "model", "duty", "auskunft"].every((r) => c.rows.includes(r)), `compare: ${NAME[lang]}: who, what, how often, to whom, the agent's reading, what the law text shows, how the items are counted, the duty and why it is a reporting duty (${c.rows.join(", ")})`);
+      // A3: before the table, the criteria a cut must meet, each with what is known of it now.
+      const crit = await page.evaluate(() => [...document.querySelectorAll("#panel ol.criteria > li")].map((li) => ({ id: li.dataset.criterion, status: li.dataset.status, label: li.querySelector(".status")?.textContent.trim(), quote: li.querySelector("blockquote[data-quote]")?.dataset.quote || null, first: !!li.closest("#panel-body") && li.compareDocumentPosition(document.querySelector("#panel table.compare")) === Node.DOCUMENT_POSITION_FOLLOWING })));
+      const STATUS = { units: "assumed", unit: "open", items: "open", binding: "open", person: "open" };
+      const LABEL = lang === "de" ? { shown: "belegt", assumed: "angenommen", open: "offen" } : { shown: "shown", assumed: "assumed", open: "open" };
+      check(crit.length === 5 && crit.every((k) => STATUS[k.id] === k.status && LABEL[k.status] === k.label && k.first) && crit.find((k) => k.id === "binding")?.quote === "a-purpose", `compare: ${NAME[lang]}: first the five criteria a cut must meet, each with its status in words (${crit.map((k) => `${k.id} ${k.label}`).join(", ")}); the binding one quotes § 1 HdlDlStatG`);
+      await closePanel(page);
+      // Once a person has decided, the criterion of the approval is shown; the ladder's priced rung opens it.
+      await atStep(page, 4, "merge");
+      await openFrom(page, "#ladder-open");
+      await page.click('#panel .rung[data-rung="priced"] button.count[data-open="compare"]');
+      await page.waitForFunction(() => document.getElementById("panel").dataset.kind === "compare" && document.getElementById("panel").dataset.ready === "true");
+      const after = await page.evaluate(() => document.querySelector('#panel ol.criteria > li[data-criterion="person"]')?.dataset.status);
+      check(after === "shown", `compare: ${NAME[lang]}: after the merge is approved, the approval by a person reads ${LABEL[after] || after}`);
+      await closePanel(page);
+      // At the options one line sums the criteria up; its count opens them.
+      await atStep(page, 3);
+      const line = norm(await page.textContent("#evidence .opt-checked"));
+      const sum = await openFrom(page, '#evidence .opt-checked button.count[data-open="compare"]');
+      check(line === norm(S.asText(W[lang].evidence.checked(null))) && sum.kind === "compare", `compare: ${NAME[lang]}: at the options "${line}", whose count opens the criteria`);
+      await closePanel(page);
+      await atStep(page, 2);
+      await openFrom(page, "#compare-open");
       const quotes = Object.values(D.compare).flatMap((x) => [...x.who, ...x.what, ...x.when, ...x.whom, x.duty]);
       const wrong = c.quotes.filter((q) => { const d = quotes.find((x) => x.id === q.id); return !d || q.text !== d.text; });
       check(c.quotes.length >= 8 && !wrong.length, `compare: ${NAME[lang]}: ${c.quotes.length} quotes, each the law's text as data/story.js holds it${wrong.length ? `; off: ${wrong.map((q) => q.id).join(", ")}` : ""}`);
@@ -295,6 +338,12 @@ try {
         await closePanel(page);
       }
       check(!off.length, `derive: ${NAME[lang]}: the key figure and both options open their derivation with every input, its kind and source, the five activities, the 12 minutes, the arithmetic, the rounding and the sensitivity${off.length ? `; off: ${off.slice(0, 6).join("; ")}` : ""}`);
+      // Keeping both is an option too: its 0 € opens why it brings nothing and still needs a decision (A4, K9).
+      await atStep(page, 3);
+      const keep = await openFrom(page, '#evidence .opt[data-type="keep"] button[data-open]');
+      const why = lang === "de" ? /Eckpunkten.*Berichtsentlastungsgesetz.*Beweislast.*1\. Januar 2028/ : /key points.*reporting relief act.*burden of proof.*1 January 2028/;
+      check(keep.kind === "derive:keep" && keep.title === norm(X.explain(F, lang).title.derive("keep")[0]) && why.test(keep.body) && /§ 1/.test(keep.body), `derive: ${NAME[lang]}: "${keep.title}" opens why keeping both brings nothing and still needs a reason`);
+      await closePanel(page);
       errorsSeen.push(...errors);
       await ctx.close();
     }
@@ -330,6 +379,199 @@ try {
       const atDecision = norm(await page.textContent('#evidence .opt[data-type="merge"]'));
       if (!atDecision.includes(upTo)) off.push(`at the decision the merge option doesn't say ${upTo}`);
       check(!off.length, `kpis: ${NAME[lang]}: "${upTo}" stands before the relief at stake while the overlap is assumed, the tile's note marks the assumption, and the merge and step 4 say "${upTo}" too${off.length ? `; off: ${off.join("; ")}` : ""}`);
+      errorsSeen.push(...errors);
+      await ctx.close();
+    }
+  }
+
+
+  // ---- chain (A2) ------------------------------------------------------------------------------------------
+  if (wanted("chain")) {
+    ran.push("chain");
+    for (const lang of LANGS) {
+      const { page, ctx, errors } = await open(lang);
+      await atStep(page, 0);
+      const head = await page.evaluate(() => {
+        const t = (el) => (el ? el.textContent.replace(/­/g, "").replace(/\s+/g, " ").trim() : "");
+        const h = document.getElementById("stage-title");
+        const r = h.getBoundingClientRect();
+        return { text: t(h), meta: t(document.getElementById("stage-meta")), opens: [...h.querySelectorAll("button.count")].map((b) => ({ open: b.dataset.open, text: t(b) })), seps: h.querySelectorAll(".chain-sep").length, visible: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight };
+      });
+      const rungs = ["laws", "sections", "sentences", "duties", "types"];
+      const counts = [F.laws, F.paragraphs, F.sentences, F.duties, Object.keys(D.totals.byType).length];
+      const textOk = head.text === norm(S.asText(W[lang].evidence.stage)) && head.seps === 4 && head.opens.map((o) => o.open).join() === rungs.map((r) => `ladder:${r}`).join() && head.opens.every((o, i) => o.text.startsWith(fmt(counts[i], lang)));
+      // Nothing twice: the law list's head adds the date, none of the chain's counts.
+      const metaOk = head.meta === norm(S.asText(W[lang].evidence.meta)) && !/\d{3}/.test(head.meta.replace(/\d{4}$/, ""));
+      check(textOk && metaOk && head.visible, `chain: ${NAME[lang]}: step 1 shows "${head.text}" without a click, each count a button to its rung; the law list's head adds only "${head.meta}"`);
+      const off = [];
+      for (const r of rungs) {
+        const p = await openFrom(page, `#stage-title button.count[data-open="ladder:${r}"]`);
+        const chosen = await page.evaluate(() => { const li = document.querySelector('#panel .rung[data-chosen="true"]'); const body = document.getElementById("panel-body").getBoundingClientRect(); const box = li?.getBoundingClientRect(); return li ? { id: li.dataset.rung, inView: box.top >= body.top - 1 && box.top < body.bottom - 20 } : null; });
+        if (p.kind !== `ladder:${r}` || chosen?.id !== r || !chosen.inView) off.push(`${r}: ${p.kind}, chosen ${JSON.stringify(chosen)}`);
+        if (r === "types") await page.screenshot({ path: path.join(out, `ladder-types-${lang}.png`) });
+        await closePanel(page);
+      }
+      check(!off.length, `chain: ${NAME[lang]}: each count opens the ladder at its own rung, marked and in view${off.length ? `; off: ${off.join("; ")}` : ""}`);
+      errorsSeen.push(...errors);
+      await ctx.close();
+    }
+  }
+
+  // ---- target (A2, E3) -------------------------------------------------------------------------------------
+  if (wanted("target")) {
+    ran.push("target");
+    for (const lang of LANGS) {
+      const { page, ctx, errors } = await open(lang);
+      await atStep(page, 0);
+      const t = await page.evaluate(() => {
+        const box = document.querySelector("#evidence .ev-target");
+        const tx = (el) => (el ? el.textContent.replace(/­/g, "").replace(/\s+/g, " ").trim() : "");
+        return box ? { rows: [...box.querySelectorAll(".target")].map((r) => ({ share: tx(r.querySelector(".target-share")), name: tx(r.querySelector(".target-name")), source: tx(r.querySelector(".target-source")), url: r.querySelector("a.target-source")?.getAttribute("href") })), counts: tx(box.querySelector(".target-counts")), opens: [...box.querySelectorAll(".target-counts button.count")].map((b) => b.dataset.open) } : null;
+      });
+      const admin = F.counts.types.MELDEPFLICHT.verwaltung;
+      const rowsOk = t && t.rows.length === 2 && t.rows[0].share === "−⅓" && t.rows[1].share === "−⅓ · −½" && t.rows[0].url === S.SOURCES.agenda && t.rows[1].url === S.SOURCES.lights && t.rows.every((r) => r.name && r.source.length > 10) && (lang === "de" ? /Berichts- und Auskunftspflichten zulasten der Wirtschaft/ : /report or to give information/).test(t.rows[0].name);
+      const nums = [F.reporting, F.target, F.documentation, F.docTarget, admin].map((x) => fmt(x, lang));
+      const countsOk = t && nums.every((x) => t.counts.includes(x)) && t.opens.join() === "duties:MELDEPFLICHT,duties:DOKUMENTATIONSPFLICHT,duties:MELDEPFLICHT:verwaltung" && (lang === "de" ? /Auskünfte auf Verlangen/ : /on request/).test(t.counts);
+      check(rowsOk && countsOk, `target: ${NAME[lang]}: the official targets with their sources (${t?.rows.map((r) => `${r.share} ${r.name}`).join(" | ")}) and one sentence on what the radar counts ("${t?.counts}")`);
+      const p = await openFrom(page, '#evidence .target-counts button.count[data-open="duties:MELDEPFLICHT:verwaltung"]');
+      check(p.duties.length === admin && p.filters.some((f) => f.id === "type:MELDEPFLICHT" && f.pressed) && p.filters.some((f) => f.id === "addressee:verwaltung" && f.pressed), `target: ${NAME[lang]}: "${nums[4]}" opens the ${p.duties.length} reporting duties of the administration, both filters pressed`);
+      await closePanel(page);
+      errorsSeen.push(...errors);
+      await ctx.close();
+    }
+  }
+
+  // ---- auskunft (A2) ---------------------------------------------------------------------------------------
+  if (wanted("auskunft")) {
+    ran.push("auskunft");
+    for (const lang of LANGS) {
+      const { page, ctx, errors } = await open(lang);
+      await atStep(page, 2);
+      // The law's word stands in <q>, whose quotation marks the browser draws: compared without them.
+      const bare = (x) => norm(x).replace(/[„“”"]/g, "");
+      const want = bare(S.asText(W[lang].evidence.auskunft));
+      const s3 = await page.evaluate(() => ({ law: document.querySelector("#evidence .twin-text")?.textContent || "", gloss: (document.querySelector("#evidence .ev-twin .ev-gloss")?.textContent || "").replace(/­/g, "").replace(/\s+/g, " ").trim() }));
+      await openFrom(page, "#compare-open");
+      const cmp = await page.evaluate(() => ({ law: [...document.querySelectorAll("#panel .quote-text")].map((q) => q.textContent).join(" "), line: (document.querySelector('#panel tr[data-row="auskunft"]')?.textContent || "").replace(/­/g, "").replace(/\s+/g, " ").trim() }));
+      const why = lang === "de" ? /Bund und Länder/ : /federal and state/;
+      check(/Auskunftspflicht/.test(s3.law) && bare(s3.gloss).includes(want) && /Auskunftspflicht/.test(cmp.law) && bare(cmp.line) === want && why.test(want) && /§ 15 BStatG/.test(want), `auskunft: ${NAME[lang]}: where the law text says "Auskunftspflicht", at step 3 and in the comparison, one line says why the radar counts it as a reporting duty ("${want}")`);
+      await closePanel(page);
+      errorsSeen.push(...errors);
+      await ctx.close();
+    }
+  }
+
+  // ---- clusters (A3) ---------------------------------------------------------------------------------------
+  if (wanted("clusters")) {
+    ran.push("clusters");
+    for (const lang of LANGS) {
+      const { page, ctx, errors } = await open(lang);
+      await atStep(page, 2);
+      await openFrom(page, '#story-text button.count[data-open="clusters"]');
+      const c = await page.evaluate(() => {
+        const tx = (el) => (el ? el.textContent.replace(/­/g, "").replace(/\s+/g, " ").trim() : "");
+        const p = document.getElementById("panel");
+        return {
+          check: tx(p.querySelector(".panel-check")), rules: [...p.querySelectorAll("ol.rules li")].map(tx),
+          clusters: [...p.querySelectorAll("li.cluster")].map((li) => ({ members: [...li.querySelectorAll("li.member")].map((m) => ({ id: m.dataset.id, items: [...m.querySelectorAll(".member-items .vc-tag")].map((t) => [tx(t), t.classList.contains("vc-tag--feature")]) })) })),
+          filters: [...p.querySelectorAll("button.filter")].map((b) => ({ id: b.dataset.filter, count: Number(b.dataset.count) }))
+        };
+      });
+      const L = X.explain(F, lang).lists;
+      const off = [];
+      I.clusters.forEach((cl, i) => {
+        cl.duties.forEach((id, j) => {
+          const d = I.duties.find((x) => x.id === id);
+          const m = c.clusters[i]?.members[j];
+          const want = d.items.map((it) => [norm(L.item(it)), cl.shared.includes(it)]);
+          if (!m || m.id !== id || JSON.stringify(m.items) !== JSON.stringify(want)) off.push(`${cl.id} ${id}`);
+        });
+      });
+      const core = I.clusters.filter((x) => x.shared.some((it) => it !== "unternehmensstammdaten")).length;
+      const filtersOk = c.filters.find((f) => f.id === "shared:core")?.count === core && c.filters.find((f) => f.id === "shared:master")?.count === I.clusters.length - core;
+      check(c.check === norm(L.check) && c.rules.length === 5 && c.rules.join("|") === L.rules.map(norm).join("|") && c.clusters.length === I.clusters.length && !off.length && filtersOk, `clusters: ${NAME[lang]}: the list says a cluster is no list of cuts, states the five rules and shows every duty of the ${I.clusters.length} clusters with all its items, the shared ones marked; ${core} share more than master data, ${I.clusters.length - core} only that${off.length ? `; off: ${off.slice(0, 4).join(", ")}` : ""}`);
+      await page.click('#panel button.filter[data-filter="shared:core"]');
+      const visible = await page.evaluate(() => [...document.querySelectorAll("#panel li.cluster")].filter((li) => !li.hidden).length);
+      check(visible === core, `clusters: ${NAME[lang]}: "${L.filters.core}" shows ${visible} clusters`);
+      if (lang === "de") await page.screenshot({ path: path.join(out, "clusters-de.png") });
+      await closePanel(page);
+      await openFrom(page, "#ladder-open");
+      const rungRules = await page.evaluate(() => [...document.querySelectorAll('#panel .rung[data-rung="clusters"] ol.rules li')].map((li) => li.textContent.replace(/­/g, "").replace(/\s+/g, " ").trim()));
+      check(rungRules.join("|") === L.rules.map(norm).join("|"), `clusters: ${NAME[lang]}: the clusters rung of the ladder states the same five rules`);
+      await closePanel(page);
+      errorsSeen.push(...errors);
+      await ctx.close();
+    }
+  }
+
+  // ---- step3 (A3, E4) --------------------------------------------------------------------------------------
+  if (wanted("step3")) {
+    ran.push("step3");
+    for (const lang of LANGS) {
+      const { page, ctx, errors } = await open(lang);
+      const promising = [];
+      for (const step of [0, 1, 2, 3, 4]) {
+        await atStep(page, step);
+        if (/vielversprechend|most promising/i.test(await page.evaluate(() => document.body.innerText))) promising.push(step + 1);
+      }
+      await atStep(page, 2);
+      const s = await page.evaluate(() => {
+        const tx = (el) => (el ? el.textContent.replace(/­/g, "").replace(/\s+/g, " ").trim() : "");
+        return { text: tx(document.getElementById("story-text")), opens: [...document.querySelectorAll("#story-text button.count")].map((b) => b.dataset.open), label: tx(document.querySelector("#evidence .ev-twin .ev-label")), why: tx(document.querySelector("#evidence .ev-why")), whyOpens: [...document.querySelectorAll("#evidence .ev-why button.count")].map((b) => b.dataset.open), laws: [...document.querySelectorAll("#evidence .twin-law")].map((l) => l.textContent.trim().slice(0, 1)) };
+      });
+      const n = (x) => fmt(x, lang);
+      const f = F.counts.funnel;
+      const funnel = lang === "de"
+        ? `${n(f.duties)} Pflichten › ${n(f.overlap.duties)} mit überschneidenden Angaben (${n(f.overlap.clusters)} Bündel) › ${n(f.core.duties)} teilen mehr als Stammdaten (${n(f.core.clusters)} Bündel) › ${n(f.priced.duties)} bepreist (${n(f.priced.clusters)} Bündel) › gestrichen erst nach Freigabe`
+        : `${n(f.duties)} duties › ${n(f.overlap.duties)} with overlapping items (${n(f.overlap.clusters)} clusters) › ${n(f.core.duties)} share more than master data (${n(f.core.clusters)} clusters) › ${n(f.priced.duties)} priced (${n(f.priced.clusters)} cluster) › cut only after approval`;
+      check(s.text === funnel && s.opens.join() === "duties,clusters,clusters:core,compare", `step3: ${NAME[lang]}: the funnel "${s.text}", each count opening what it counts (${s.opens.join(", ")})`);
+      check(s.label === norm(W[lang].evidence.twin) && s.laws.join() === "A,B" && (lang === "de" ? /^Für diese Demo gewählt/ : /^Chosen for this demo/).test(s.why) && s.why.includes(n(F.waiting)) && s.whyOpens.join() === "clusters" && !promising.length, `step3: ${NAME[lang]}: "${s.label}", A and B; why this one: "${s.why}"; no "most promising" on any step${promising.length ? ` (but at ${promising.join(", ")})` : ""}`);
+      const kpi = await page.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => { const of = k.querySelector(".kpi-of"); return { label: k.querySelector(".vc-stat__label").textContent.trim(), value: (k.querySelector(".kpi-main").textContent + (of && !of.hidden ? of.textContent : "")).replace(/\s+/g, " ").trim(), note: k.querySelector(".kpi-note").textContent.trim() }; }));
+      const E4 = lang === "de" ? ["Überschneidungen", "203 von 745", "Prüfkandidaten, keine Streichliste", "Gestrichene Berichtspflichten"] : ["Overlaps", "203 of 745", "to check, not to cut", "Reporting duties cut"];
+      check(kpi[0].label === E4[0] && kpi[0].value === E4[1] && kpi[0].note === E4[2] && kpi[2].label === E4[3], `step3: ${NAME[lang]}: the key figures read "${kpi[0].label} ${kpi[0].value}, ${kpi[0].note}" and "${kpi[2].label}" (E4)`);
+      if (lang === "de") await page.screenshot({ path: path.join(out, "step3-de.png") });
+      errorsSeen.push(...errors);
+      await ctx.close();
+    }
+  }
+
+  // ---- options (A4) ----------------------------------------------------------------------------------------
+  if (wanted("options")) {
+    ran.push("options");
+    for (const lang of LANGS) {
+      const { page, ctx, errors } = await open(lang);
+      await atStep(page, 3);
+      const o = await page.evaluate(() => [...document.querySelectorAll("#evidence .opt")].map((li) => ({ type: li.dataset.type, detail: (li.querySelector(".opt-detail")?.textContent || "").replace(/\s+/g, " ").trim(), opens: li.querySelector("button[data-open]")?.dataset.open })));
+      const WHO = { merge: lang === "de" ? [/HdlDlStatG/, /Wirtschaftsministerium/, /Bundestag/, /Bundesrat/, /statistische Ämter/] : [/HdlDlStatG/, /economy ministry/, /Bundestag/, /Bundesrat/, /statistical offices/], register_retrieval: lang === "de" ? [/Statistikregister/, /Statistisches Bundesamt/, /Finanzämter/, /Arbeitsagentur/] : [/statistics register/, /statistical office/, /tax offices/, /employment agency/], keep: lang === "de" ? [/Fachressort/] : [/department/] };
+      const bad = o.filter((x) => !WHO[x.type]?.every((re) => re.test(x.detail)) || x.opens !== `derive:${x.type}`);
+      check(o.length === 3 && !bad.length, `options: ${NAME[lang]}: each option names its rulebook or register and who acts, at its bar, and its amount opens it, keeping both included (${o.map((x) => `${x.type}: ${x.detail}`).join(" | ")})${bad.length ? `; off: ${bad.map((x) => x.type).join(", ")}` : ""}`);
+      const info = {};
+      for (const type of ["merge", "register_retrieval", "keep"]) {
+        await openFrom(page, `#evidence .opt[data-type="${type}"] button[data-open]`);
+        info[type] = await page.evaluate(() => {
+          const box = document.querySelector("#panel .option-info");
+          const tx = (el) => (el ? el.textContent.replace(/­/g, "").replace(/\s+/g, " ").trim() : "");
+          return box ? { first: box.parentElement.firstElementChild === box, happens: tx(box.querySelector(".info-happens")), example: tx(box.querySelector(".info-example .vc-tag")), duties: [...box.querySelectorAll(".info-duties li")].map(tx), heads: [...box.querySelectorAll(".derive-h")].map(tx), open: tx(box.querySelector(".assumed")), check: tx(box.querySelector(".dossier-check")), quotes: [...box.querySelectorAll("blockquote[data-quote]")].map((q) => q.dataset.quote), price: tx(document.querySelector("#panel .derive-price")) } : null;
+        });
+        await closePanel(page);
+      }
+      const x = X.explain(F, lang);
+      const H = x.info("merge").heads;
+      const off = Object.entries(info).filter(([type, i]) => {
+        const want = x.info(type);
+        return !i || !i.first || i.happens.length < 40 || i.example !== H.example || i.duties.length !== 2 || !i.duties.every((d) => /§ \d+/.test(d)) || !i.heads.includes(want.basisLabel) || !i.heads.includes(H.actors) || i.open.length < 20
+          || (type === "keep" ? i.price : i.price !== norm(x.derive(type).priceTitle));
+      }).map(([type]) => type);
+      const notes = info.merge?.check.includes(lang === "de" ? "§ 9 Abs. 1 ProdGewStatG" : "§ 9 (1) ProdGewStatG") && info.register_retrieval?.check.includes(lang === "de" ? "Statistikregister" : "statistics register") && ["r-register", "r-take", "r-monthly"].every((id) => info.register_retrieval.quotes.includes(id)) && info.keep?.quotes.includes("a-purpose");
+      check(!off.length && notes, `options: ${NAME[lang]}: each option's panel begins with what happens, an example marked as one, the two duties with their sections, the rulebook or register, who acts and what is assumed or open; then where the figure comes from; the merge's draft and the register's name carry a note to check${off.length ? `; off: ${off.join(", ")}` : ""}${notes ? "" : "; a note or quote is missing"}`);
+      // The same notes at the list of options and in the dossier.
+      await openFrom(page, '#story-text button.count[data-open="options"]');
+      const listed = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#panel li.option")].map((li) => [li.dataset.type, (li.querySelector(".dossier-check")?.textContent || "").trim()])));
+      await closePanel(page);
+      const dossier = {};
+      for (const d of ["merge", "register_retrieval"]) { await atStep(page, 4, d); dossier[d] = norm(await page.evaluate(() => document.querySelector("#evidence .dossier-check")?.textContent || "")); }
+      const w = W[lang].evidence;
+      check(norm(listed.merge) === norm(w.reach) && norm(listed.register_retrieval) === norm(w.registerName) && dossier.merge === norm(w.reach) && dossier.register_retrieval === norm(w.registerName), `options: ${NAME[lang]}: the note to check stands at the option and at the dossier entry ("${dossier.merge.slice(0, 70)}…")`);
       errorsSeen.push(...errors);
       await ctx.close();
     }

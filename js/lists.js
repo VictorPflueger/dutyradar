@@ -6,7 +6,7 @@
 
 import { lawText } from "./view.js";
 import { legal } from "./format.js";
-import { TYPE_ORDER } from "./story.js";
+import { TYPE_ORDER, sharesCore } from "./story.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -32,7 +32,8 @@ function sentenceHtml(text, [a, b]) {
   return `${from ? "… " : ""}${lawText(text.slice(from, to), a - from, b - from)}${to < text.length ? " …" : ""}`;
 }
 const FORMULAIC = /^(Reporting|Information|Proof|Documentation|Control|Evaluation) duty of /;
-const link = (url, text, cls = "") => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(legal(text))}<span class="vc-icon vc-icon--external" aria-hidden="true"></span></a>`;
+// A law's official title is the law's own words: in <q>, as every quote of the law (js/copy.js, GLOSSARY).
+const link = (url, text, cls = "", own = false) => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${own ? `<q lang="de">${esc(text)}</q>` : esc(legal(text))}<span class="vc-icon vc-icon--external" aria-hidden="true"></span></a>`;
 
 /** One duty as a card. */
 function dutyCard(inv, x, d, lang) {
@@ -76,16 +77,16 @@ function fill(ol, items, render) {
 
 /**
  * The duties (and, for "flagged", the discarded sentences) of a list, with filters by type, addressee,
- * law and result. `only` narrows the list itself: { law } or nothing; `pressed` presses a filter at once.
+ * law and result. `law` narrows the list itself; `pressed` presses filters at once, such as type and addressee.
  */
-export async function drawDuties(body, inv, x, lang, { law = null, flagged = false, pressed = null } = {}) {
+export async function drawDuties(body, inv, x, lang, { law = null, flagged = false, pressed = [] } = {}) {
   const L = x.lists;
   // The list opens where the story is: the two duties of the priced cluster first, then the rest in the map's order.
   const pair = new Set(inv.clusters.find((c) => c.priced)?.duties || []);
   const duties = inv.duties.filter((d) => !law || d.law === law).sort((a, b) => pair.has(b.id) - pair.has(a.id));
   const gone = flagged ? inv.discarded : [];
   const count = (key, val) => duties.filter((d) => d[key] === val).length;
-  const chip = (id, label, n) => `<button type="button" class="filter vc-chip vc-chip--sm" data-filter="${id}" data-count="${n}" aria-pressed="${pressed === id}">${esc(label)} <span class="filter-count">${n}</span></button>`;
+  const chip = (id, label, n) => `<button type="button" class="filter vc-chip vc-chip--sm" data-filter="${id}" data-count="${n}" aria-pressed="${[pressed].flat().includes(id)}">${esc(label)} <span class="filter-count">${n}</span></button>`;
   const types = TYPE_ORDER.filter((t) => count("type", t));
   const whos = ["wirtschaft", "verwaltung"].filter((a) => count("addressee", a));
   const row = (label, controls) => `<div class="filter-row"><span class="filter-label">${esc(label)}</span><span class="filter-chips">${controls}</span></div>`;
@@ -128,16 +129,40 @@ export async function drawDiscarded(body, inv, x, lang) {
   await fill(body.querySelector(".duties-list"), inv.discarded, (d) => discardedCard(x, d, lang));
 }
 
-/** The 48 clusters, the priced one first, each with its laws, shared items, confidence and member duties. */
-export async function drawClusters(body, inv, x, lang) {
+/**
+ * The 48 clusters, the priced one first (A3): how a cluster forms, that it is no list of cuts, and each cluster
+ * with its laws, shared items and confidence, and every member duty with all its items, the shared ones marked.
+ * A filter shows those that share more than master data, or only that.
+ */
+export async function drawClusters(body, inv, x, lang, { pressed = null } = {}) {
   const L = x.lists;
   const duty = new Map(inv.duties.map((d) => [d.id, d]));
-  body.innerHTML = `<p class="panel-note">${esc(L.note)} ${esc(L.confidence)}</p><ol class="clusters-list"></ol>`;
-  await fill(body.querySelector(".clusters-list"), inv.clusters, (c) => `<li class="cluster" data-priced="${c.priced}">
+  const core = inv.clusters.filter(sharesCore).length;
+  const chip = (id, label, n) => `<button type="button" class="filter vc-chip vc-chip--sm" data-filter="${id}" data-count="${n}" aria-pressed="${pressed === id}">${esc(label)} <span class="filter-count">${n}</span></button>`;
+  body.innerHTML = `<p class="panel-note panel-check">${esc(L.check)}</p>
+    <p class="derive-h">${esc(L.rulesTitle)}</p><ol class="rules">${L.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>
+    <div class="filters" role="group" aria-label="Filter"><div class="filter-row"><span class="filter-label">${esc(L.filters.shared)}</span><span class="filter-chips">${chip("shared:core", L.filters.core, core)}${chip("shared:master", L.filters.master, inv.clusters.length - core)}</span></div></div>
+    <p class="panel-note">${esc(L.onceOnly)} ${esc(L.note)} ${esc(L.confidence)}</p><ol class="clusters-list"></ol>`;
+  const ol = body.querySelector(".clusters-list");
+  const member = (d, shared) => `<li class="member" data-id="${esc(d.id)}"><span class="member-head">${esc(L.law(d.law))} ${link(d.url, d.section)} · ${esc(L.type(d.type))} · ${esc(L.who(d.addressee))}</span> <span class="member-items">${d.items.map((i) => `<span class="vc-tag vc-tag--sm${shared.has(i) ? " vc-tag--feature" : ""}">${esc(L.item(i))}</span>`).join(" ")}</span></li>`;
+  await fill(ol, inv.clusters, (c) => `<li class="cluster" data-priced="${c.priced}" data-shares="${sharesCore(c) ? "core" : "master"}">
     <p class="cluster-head"><strong>${esc(L.and(c.laws.map(L.law)))}</strong> <span class="vc-tag vc-tag--sm ${c.priced ? "vc-tag--feature" : ""}">${esc(c.priced ? L.priced : L.notPriced)}</span></p>
     <p class="cluster-facts">${esc(L.cluster(c.shared.map(L.item).join(", "), c.duties.length))} ${new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-GB", { minimumFractionDigits: 2 }).format(c.confidence)}</p>
-    <ol class="cluster-members">${c.duties.map((id) => duty.get(id)).map((d) => `<li class="member" data-id="${esc(d.id)}">${esc(L.law(d.law))} ${link(d.url, d.section)} · ${esc(L.type(d.type))} · ${esc(L.who(d.addressee))}</li>`).join("")}</ol>
+    <ol class="cluster-members">${c.duties.map((id) => member(duty.get(id), new Set(c.shared))).join("")}</ol>
   </li>`);
+  const apply = () => {
+    const on = body.querySelector('button.filter[aria-pressed="true"]')?.dataset.filter.split(":")[1];
+    for (const li of ol.children) li.hidden = Boolean(on) && li.dataset.shares !== on;
+  };
+  body.querySelector(".filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button.filter");
+    if (!b) return;
+    const was = b.getAttribute("aria-pressed") === "true";
+    for (const o of body.querySelectorAll("button.filter")) o.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-pressed", String(!was));
+    apply();
+  });
+  apply();
 }
 
 /** The 31 laws by topic, each with its kind, counts, full title and a link. */
@@ -145,7 +170,7 @@ export function drawLaws(body, inv, x, families) {
   const L = x.lists;
   const law = new Map(inv.laws.map((l) => [l.id, l]));
   body.innerHTML = `${families.map((f) => `<section class="laws-topic"><h3>${esc(f.name)}</h3><ol class="laws-list">${f.norms.map((id) => law.get(id)).map((l) => `<li class="law-item" data-id="${l.id}">
-    <p><strong>${esc(L.law(l.id))}</strong> <span class="law-item-abbr">${esc(l.abbr)}</span> · ${link(l.url, l.title)}</p>
+    <p><strong>${esc(L.law(l.id))}</strong> <span class="law-item-abbr">${esc(l.abbr)}</span> · ${link(l.url, l.title, "", true)}</p>
     <p class="law-facts">${esc(L.lawItem(l).split(" · ").slice(0, -1).join(" · "))} · <button type="button" class="count" aria-haspopup="dialog" aria-controls="panel" data-open="law:${l.id}">${esc(L.lawItem(l).split(" · ").pop())}</button></p>
   </li>`).join("")}</ol></section>`).join("")}`;
 }

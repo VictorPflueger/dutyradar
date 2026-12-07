@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const LEGACY_COMMIT = "7377619";
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "data", "story.js");
 const OUT_INVENTORY = path.join(ROOT, "data", "inventory.js");
@@ -362,6 +362,16 @@ const compare = {
   }
 };
 for (const law of Object.keys(compare)) if (!members.some((m) => m.norm === law)) throw new Error(`${law} is not in ${CLUSTER}`);
+// The quotes the criteria and the options stand on (2.3.0, A3 and A4): the EU purpose of the trade surveys,
+// and the statistics register, from the laws that set it up and feed it. Cut the same way, never retyped.
+const quotes = {
+  purpose: cut("a-purpose", "hdldlstatg-p1", "(1) Die in diesem Gesetz geregelten statistische Erhebungen dienen", "nach dem Recht der Europäischen Union."),
+  register: [
+    cut("r-register", "bstatg_1987-p13", "(1) Das Statistische Bundesamt führt zur Vorbereitung", "Unternehmensregister für statistische Verwendungszwecke (Statistikregister)"),
+    cut("r-take", "statregg-p8", "(1) Soweit Rechtsvorschriften des Bundes", "insoweit von einer Erhebung absehen."),
+    cut("r-monthly", "vwdvg_2010-p1", "(1) Die Finanzbehörden und die Bundesagentur für Arbeit übermitteln", "nach § 5 erlassenen Rechtsverordnung.")
+  ]
+};
 
 // ---- the figures each decision leaves ------------------------------------------------------------------------
 const coverage = (k) => ({
@@ -427,6 +437,7 @@ const story = {
   sensitivity,
   calibration,
   compare,
+  quotes,
   check,
   outcomes,
   said: { plan: run.events[0].payload.text, cluster: said("cluster"), price: said("price"), propose: said("propose"), decide: said("decide") }
@@ -488,7 +499,7 @@ window.DUTY_RADAR = ${JSON.stringify(story, null, 1)};
 `;
 // One duty per line keeps the file readable and its diffs small.
 const rows = (list) => `[\n${list.map((x) => JSON.stringify(x)).join(",\n")}\n]`;
-const inventoryText = `${header("every duty, discarded sentence and cluster behind the showcase's counts, as 1.0.0's engines left them.")}// The page loads it when a list first opens; tests/inventory.mjs checks it against data/story.js.
+const inventoryText = `${header("every duty, discarded sentence and cluster behind the showcase's counts, as 1.0.0's engines left them.")}// The page loads it at start-up, for the counts it shows and the lists behind them; tests/inventory.mjs checks it.
 window.DUTY_RADAR_INVENTORY = {
 "version": ${JSON.stringify(inventory.version)},
 "generatedFrom": ${JSON.stringify(inventory.generatedFrom)},
