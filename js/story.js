@@ -393,7 +393,7 @@ export function words(F, lang) {
     turn: de ? "Sie sind dran:" : "Your turn:", next: (step) => (de ? `Weiter: ${step}` : `Next: ${step}`), working: de ? "Der Agent arbeitet." : "The agent is at work.", pause: "Pause",
     done: de ? "Fertig:" : "Done:", over: de ? `${n(F.waiting)} weitere Bündel warten auf einen Menschen.` : `${n(F.waiting)} more clusters are waiting for a person.`, again: de ? "Neu starten" : "Start again"
   };
-  const cut = (x) => (de ? `Das streicht eine Berichtspflicht: ${n(x)} der ${n(F.target)}, die das Ziel verlangt.` : `That cuts one reporting duty: ${n(x)} of the ${n(F.target)} the target asks for.`);
+  const cut = (x) => (de ? `Das streicht eine Berichtspflicht: ${n(x)} der ${n(F.target)} (ein Drittel von ${n(F.reporting)}).` : `That cuts one reporting duty: ${n(x)} of the ${n(F.target)} (a third of ${n(F.reporting)}).`);
   // After the decision the step's title states the result, and the box under it says why and what it moved.
   const decided = {
     merge: {

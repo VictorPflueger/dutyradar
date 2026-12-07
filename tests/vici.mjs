@@ -110,7 +110,9 @@ const explained = (lang) => {
   const derived = ["merge", "register_retrieval"].map((t) => e.derive(t)).flatMap((d) => [...d.title, d.formula, ...d.heads, ...d.inputs.flatMap((i) => [i.name, i.value, i.kindLabel, i.source]), d.partsTitle, ...d.parts.map((p) => p.name), d.merged, ...d.steps, d.rounding, d.sensTitle, d.sensNote, ...d.sensitivity.flatMap((r) => [r.label, r.value]), d.calibration, ...d.sources.map((x) => x.text), d.engines]);
   return [
     ...Object.values(e.title).filter(Array.isArray).flat(), ...e.title.derive("merge"),
-    ...e.ladder.flatMap((r) => [r.count, r.term, r.def, ...(r.sub || []).map((x) => x.text), ...(r.note ? [r.note.word, r.note.text] : [])]),
+    ...e.ladder.flatMap((r) => [r.count, r.term, r.def, ...(r.sub || []).map((x) => x.text), ...(r.note ? [r.note.word, r.note.text] : []),
+      // 2.3.0's rungs also carry several notes, the cluster rules and the table of duty types.
+      ...(r.notes || []).flatMap((x) => [x.word, x.text]).filter(Boolean), ...(r.rules || []), ...(r.table || []).flatMap((t) => [t.name, t.does, t.also]).filter(Boolean)]),
     ...own(e.lists), ...own(e.lists.filters), ...own(e.option),
     ...e.compare.title, ...Object.values(e.compare.pair), e.compare.voice, e.compare.official, e.compare.cut,
     ...e.compare.rows.flatMap((r) => [r.label, ...r.cells.flatMap((c) => [c.text, ...(c.quotes || []).map((q) => q.en)])]),
