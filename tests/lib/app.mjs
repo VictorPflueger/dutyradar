@@ -18,6 +18,9 @@ export const S = await import(pathToFileURL(path.join(APP_ROOT, "js/story.js")).
 export const X = existsSync(path.join(APP_ROOT, "js/explain.js")) ? await import(pathToFileURL(path.join(APP_ROOT, "js/explain.js")).href) : null;
 export const C = await import(pathToFileURL(path.join(APP_ROOT, "js/copy.js")).href);
 export const F = S.factsOf(D);
+// What the page counts from the inventory once it has loaded it (js/main.js): the funnel, the duty types by
+// addressee, the sentences that say "Auskunftspflicht".
+if (I && S.countsOf) F.counts = S.countsOf(I);
 export const W = { en: S.words(F, "en"), de: S.words(F, "de") };
 export const LANGS = ["en", "de"];
 export const NAME = { en: "English", de: "German" };

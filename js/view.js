@@ -3,6 +3,7 @@
 // the story is a button that opens what it counts (data-open, js/panel.js) and marks its laws on the map.
 
 import { STEP_IDS, CHOICES, readingAt, kpisAt, figures, lawName } from "./story.js";
+import { explain } from "./explain.js";
 import { legal } from "./format.js";
 
 const $ = (id) => document.getElementById(id);
@@ -11,8 +12,12 @@ const setText = (el, text) => { if (el.textContent !== text) el.textContent = te
 /** A bar's length, set through the style object: the policy allows no style attribute in markup. */
 export const setBars = (root) => { for (const el of root.querySelectorAll("[data-p]")) el.style.setProperty("--p", el.dataset.p); };
 
-/** A sentence whose counts are buttons: strings stay text, { text, open } become a count (DR-03, DR-04). */
-export const partsHtml = (parts) => (Array.isArray(parts) ? parts : [parts]).map((x) => (typeof x === "string" ? esc(x) : `<button type="button" class="count" aria-haspopup="dialog" aria-controls="panel" data-open="${esc(x.open)}">${esc(x.text)}</button>`)).join("");
+/** A sentence whose counts are buttons: strings stay text, { text, open } become a count (DR-03, DR-04), a
+ *  chain's { sep } a mark between two links and { q } the law's own word in quotation marks. */
+export const partsHtml = (parts) => (Array.isArray(parts) ? parts : [parts]).map((x) => (typeof x === "string" ? esc(x)
+  : x.sep ? ' <span class="chain-sep" aria-hidden="true">›</span> '
+    : x.q ? `<q lang="de">${esc(x.q)}</q>`
+      : `<button type="button" class="count" aria-haspopup="dialog" aria-controls="panel" data-open="${esc(x.open)}">${esc(x.text)}</button>`)).join("");
 /** Writes parts into an element, only when they changed, so a count keeps its focus while the page redraws. */
 export function setParts(el, parts) {
   const html = partsHtml(parts);
@@ -28,6 +33,20 @@ export function fillFigures(F) {
     for (const el of $(`guide-${lang}`).querySelectorAll("[data-fig]")) {
       if (!(el.dataset.fig in figs)) throw new Error(`The guide names a figure nobody computes: ${el.dataset.fig}`);
       setText(el, figs[el.dataset.fig]);
+    }
+  }
+}
+
+/**
+ * The guides' two chapters on the terms, in each guide's own language, from the ladder's words in
+ * js/explain.js (A2): both guides and the ladder say the same, rung by rung, with each count.
+ */
+export function fillTerms(F) {
+  for (const lang of ["en", "de"]) {
+    const rungs = explain(F, lang).ladder;
+    for (const body of $(`guide-${lang}`).querySelectorAll("tbody[data-terms]")) {
+      const [from, to] = body.dataset.terms.split("-").map(Number);
+      body.innerHTML = rungs.slice(from, to).map((r) => `<tr data-rung="${r.id}"><th scope="row">${esc(`${r.count} ${r.term}`)}</th><td>${esc(r.def)}</td></tr>`).join("");
     }
   }
 }
@@ -151,9 +170,11 @@ export function createLawMap(F) {
 export function lawsOf(F, open) {
   const norms = F.D.norms;
   const pairIds = F.D.cluster.members.map((m) => m.norm);
-  const [kind, arg] = open.split(":");
-  if (kind === "laws") return norms.map((n) => n.id);
+  const [kind, arg, arg2] = open.split(":");
+  if (kind === "laws" || open === "ladder:laws") return norms.map((n) => n.id);
+  if (kind === "duties" && arg2) return F.counts?.lawsOf[`${arg}:${arg2}`] || [];
   if (kind === "duties") return norms.filter((n) => (arg ? n.byType[arg] : n.duties) > 0).map((n) => n.id);
+  if (open === "clusters:core") return F.counts?.lawsOf.core || [];
   if (kind === "flagged") return norms.filter((n) => n.candidates > 0).map((n) => n.id);
   if (kind === "discarded") return norms.filter((n) => n.candidates > n.duties).map((n) => n.id);
   if (kind === "clusters") return norms.filter((n) => n.clustered > 0).map((n) => n.id);
@@ -177,8 +198,8 @@ function target(w) {
   const t = w.evidence.target;
   return `<article class="ev ev-target">
     <p class="ev-label">${esc(t.label)}</p>
-    <dl class="targets">${t.rows.map((r) => `<div class="target"><dt>${esc(r.name)}</dt><dd><span class="target-share">${esc(r.share)}</span><span class="target-note">${esc(r.note)}</span></dd></div>`).join("")}</dl>
-    <p class="ev-note">${esc(t.source)}</p>
+    <dl class="targets">${t.rows.map((r) => `<div class="target"><dt class="target-share">${esc(r.share)}</dt><dd><span class="target-name">${esc(r.name)}</span> <a class="target-source" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}<span class="vc-icon vc-icon--external" aria-hidden="true"></span></a></dd></div>`).join("")}</dl>
+    <p class="target-counts">${partsHtml(t.counts)}</p>
   </article>`;
 }
 
@@ -194,10 +215,18 @@ function duty(F, w) {
 
 function twin(F, w) {
   const c = F.D.cluster;
+  const shared = new Set(c.shared.map((i) => i.id));
+  // The items both duties ask for, in lilac (A3); what only one asks shows in the comparison and the list.
+  const tags = (ids) => `<ul class="chips">${ids.map((id) => `<li><span class="vc-tag vc-tag--sm vc-tag--feature">${esc(w.item(id))}</span></li>`).join("")}</ul>`;
+  // Both sentences read the same: the sentence once, under both sections.
+  const [a] = c.members;
   return `<article class="ev ev-twin">
     <header class="ev-head ev-head--row"><p class="ev-label">${esc(w.evidence.twin)}</p><button type="button" class="vc-button vc-button--outline compare-open" id="compare-open" aria-haspopup="dialog" aria-controls="panel" data-open="compare">${esc(w.evidence.compare)}</button></header>
-    <div class="twin">${c.members.map((mem, i) => `<section class="twin-law">${lawHead(mem, w, "AB"[i])}<blockquote class="law-text" lang="de">${lawText(mem.sentence, mem.phrase.start, mem.phrase.end)}</blockquote></section>`).join("")}</div>${gloss(w.evidence.twinGloss)}
-    <div class="shared"><p class="shared-label">${esc(w.evidence.shared)}</p><ul class="chips">${c.shared.map((i) => `<li><span class="vc-tag vc-tag--feature">${esc(w.item(i.id))}</span></li>`).join("")}</ul></div>
+    <p class="ev-why">${partsHtml(w.evidence.why)}</p>
+    <div class="twin">${c.members.map((mem, i) => `<section class="twin-law">${lawHead(mem, w, "AB"[i])}</section>`).join("")}</div>
+    <div class="shared"><p class="shared-label">${esc(w.evidence.shared)}</p>${tags([...shared])}</div>
+    <blockquote class="law-text twin-text" lang="de">${lawText(a.sentence, a.phrase.start, a.phrase.end)}</blockquote>
+    <p class="ev-gloss">${w.evidence.gloss ? `${esc(w.evidence.gloss)} ` : ""}${partsHtml(w.evidence.auskunft)}</p>
   </article>`;
 }
 
@@ -207,12 +236,12 @@ function options(F, w, compact = false) {
     <p class="ev-label">${esc(w.evidence.options)}</p>
     <ol class="opts">${CHOICES.map((type) => {
       const value = -F.option[type].net;
-      const derive = type === "keep" ? "" : `derive:${type}`;
-      // Every euro opens where it comes from (DR-06): the value itself, and in full a line that says so.
-      const shown = derive ? `<button type="button" class="opt-value count" aria-haspopup="dialog" aria-controls="panel" data-open="${derive}"><span class="opt-pre">${esc(w.kpi.stake.upTo)}</span> ${esc(w.money(value))}</button>` : `<span class="opt-value">${esc(w.money(value))}</span>`;
-      const detail = compact || !w.evidence.option[type].detail ? "" : `<span class="opt-detail">${esc(w.evidence.option[type].detail)}${derive ? ` <button type="button" class="opt-where" aria-haspopup="dialog" aria-controls="panel" data-open="${derive}">${esc(w.evidence.where)}</button>` : ""}</span>`;
+      // Every amount opens its option: what happens, who acts and where the figure comes from (DR-06, A4).
+      const shown = `<button type="button" class="opt-value count" aria-haspopup="dialog" aria-controls="panel" data-open="derive:${type}">${value ? `<span class="opt-pre">${esc(w.kpi.stake.upTo)}</span> ` : ""}${esc(w.money(value))}</button>`;
+      const detail = compact ? "" : `<span class="opt-detail">${esc(w.evidence.option[type].detail)}</span>`;
       return `<li class="opt" data-type="${type}"><span class="opt-name">${esc(w.evidence.option[type].name)}</span><span class="opt-bar" aria-hidden="true"><span class="opt-fill" data-p="${(value / top).toFixed(4)}"></span></span>${shown}${detail}</li>`;
     }).join("")}</ol>
+    <p class="opt-checked">${partsHtml(w.evidence.checked(null))}</p>
   </article>`;
 }
 
@@ -221,10 +250,11 @@ function dossier(F, w, decision) {
   const keep = decision === "keep";
   const reason = w.evidence.reason(o.reason.code);
   // The relief and the duty it cuts are in the title, the outcome and the tiles above; the dossier holds
-  // the decision, its reason and the draft wording.
+  // the decision, its reason, the draft wording and what to check in it (A4).
+  const note = decision === "merge" ? w.evidence.reach : decision === "register_retrieval" ? w.evidence.registerName : null;
   const body = keep
     ? `<p class="dossier-text">${esc(w.evidence.keptText)}</p>`
-    : `<blockquote class="law-text" lang="de">${esc(legal(o.wording))}</blockquote>${w.evidence.gist ? `<p class="dossier-gist">${esc(w.evidence.gist + o.gist)}</p>` : ""}`;
+    : `<blockquote class="law-text" lang="de">${esc(legal(o.wording))}</blockquote>${w.evidence.gist ? `<p class="dossier-gist">${esc(w.evidence.gist + o.gist)}</p>` : ""}${note ? `<p class="dossier-check">${esc(note)}</p>` : ""}`;
   return `<article class="ev ev-dossier">
     <header class="ev-head"><p class="ev-label">${esc(w.evidence.dossier)}</p><p class="ev-nothing"><span class="vc-icon vc-icon--lock" aria-hidden="true"></span>${esc(w.evidence.nothingSent)}</p></header>
     <p class="dossier-item"><span class="vc-tag vc-tag--accent"><span class="vc-icon vc-icon--check" aria-hidden="true"></span>${esc(keep ? w.evidence.kept : w.evidence.approved)}</span> <strong>${esc(w.evidence.entry[decision])}</strong> <span class="dossier-reason">${esc(reason)}</span></p>

@@ -6,17 +6,21 @@ export const LANGS = ["en", "de"];
 
 /**
  * One word per thing (DR-01), in English and German, and the words a screen must not use for it: the
- * ladder defines each, and tests/glossary.mjs reads every screen for the others. Law quotes, German on
- * every screen, keep the law's own words.
+ * ladder defines each, and tests/glossary.mjs reads every screen for the others. Law quotes and the law's
+ * own words in quotation marks (<q>), German on every screen, keep the law's wording, such as the
+ * „Anzeigepflicht“ or „Auskunftspflicht“ a statute names (decision E1: the type is Berichtspflicht).
  */
 export const GLOSSARY = {
   law: { en: ["law", "laws"], de: ["Vorschrift", "Vorschriften"], avoid: { en: ["statute", "statutes", "legislation"], de: ["Rechtsnorm", "Rechtsnormen", "Bundesgesetze", "Bundesgesetzen"] } },
   section: { en: ["section", "sections"], de: ["Paragraf", "Paragrafen"], avoid: { en: ["paragraph", "paragraphs"], de: ["Paragraph", "Paragraphen"] } },
   sentence: { en: ["sentence", "sentences"], de: ["Satz", "Sätze", "Sätzen"], avoid: { en: ["clause", "clauses"], de: ["Klausel", "Klauseln"] } },
   duty: { en: ["duty", "duties"], de: ["Pflicht", "Pflichten"], avoid: { en: ["obligation", "obligations", "requirement", "requirements"], de: ["Verpflichtung", "Verpflichtungen", "Obliegenheit"] } },
-  reporting: { en: ["reporting duty", "reporting duties"], de: ["Meldepflicht", "Meldepflichten"], avoid: { en: ["notification duty", "notification duties", "reporting obligation", "report duty"], de: ["Anzeigepflicht", "Anzeigepflichten", "Berichtspflicht", "Berichtspflichten", "Mitteilungspflicht"] } },
+  type: { en: ["duty type", "duty types"], de: ["Pflichtart", "Pflichtarten"], avoid: { en: ["kind of duty", "kinds of duty", "duty category", "duty categories"], de: ["Pflichtenart", "Pflichtenarten", "Pflichtkategorie", "Pflichtkategorien"] } },
+  reporting: { en: ["reporting duty", "reporting duties"], de: ["Berichtspflicht", "Berichtspflichten"], avoid: { en: ["notification duty", "notification duties", "reporting obligation", "report duty"], de: ["Meldepflicht", "Meldepflichten", "Anzeigepflicht", "Anzeigepflichten", "Mitteilungspflicht", "Mitteilungspflichten"] } },
+  overlap: { en: ["overlap", "overlaps", "overlapping"], de: ["Überschneidung", "Überschneidungen"], avoid: { en: ["duplicate", "duplicates", "duplication", "redundancy"], de: ["Doppelung", "Doppelungen", "Dopplung", "Redundanz", "Duplikat"] } },
   cluster: { en: ["cluster", "clusters"], de: ["Bündel", "Bündeln", "Bündels"], avoid: { en: ["group", "groups", "bundle", "bundles"], de: ["Cluster", "Gruppe", "Gruppen"] } },
-  item: { en: ["item", "items"], de: ["Angabe", "Angaben"], avoid: { en: ["data point", "data points", "field", "fields", "attribute", "attributes"], de: ["Merkmal", "Merkmale", "Datenfeld", "Datenfelder", "Datenpunkt"] } }
+  item: { en: ["item", "items"], de: ["Angabe", "Angaben"], avoid: { en: ["data point", "data points", "field", "fields", "attribute", "attributes"], de: ["Merkmal", "Merkmale", "Datenfeld", "Datenfelder", "Datenpunkt"] } },
+  pricing: { en: ["pricing"], de: ["Bepreisung"], avoid: { en: ["valuation", "cost estimate"], de: ["Bewertung", "Kostenschätzung"] } }
 };
 
 export const COPY = {
@@ -25,7 +29,7 @@ export const COPY = {
     "skip": "Skip to the story",
     "app.name": "Duty Radar",
     "sim.tip": "A replay of the agent's run on 31 real laws. Engines compute every figure; case numbers are assumed. Prototype, not an official federal government service.",
-    "strip.note": "Finds where two laws ask businesses for the same items and prices the relief. Real law texts, a replayed agent run, assumed case numbers.",
+    "strip.note": "Finds duties whose items overlap and prices the relief of removing one. Real law texts, a replayed agent run, assumed case numbers.",
     "theme.tip": "Dark or light theme",
     "lang.label": "Language",
     "kpis.label": "Key figures",
@@ -38,7 +42,7 @@ export const COPY = {
     "decide.register_retrieval": "Approve register lookup",
     "decide.keep": "Keep both",
     "decide.lead": "Your turn:",
-    "decide.ask": "Approve an option and one reporting duty goes.",
+    "decide.ask": "Approve an option and one reporting duty goes; keeping both needs a reason.",
     "byline.label": "Built by",
     "byline.linkedin": " on LinkedIn (opens in a new tab)",
     "byline.website": "Victor Pflüger's website (opens in a new tab)",
@@ -51,7 +55,7 @@ export const COPY = {
     "skip": "Zur Erzählung springen",
     "app.name": "Pflichten-Radar",
     "sim.tip": "Ein nachgespielter Lauf des Agenten auf 31 echten Vorschriften. Rechenmodule ermitteln jede Zahl; Fallzahlen sind angenommen. Prototyp, kein amtliches Angebot des Bundes.",
-    "strip.note": "Findet Angaben, die zwei Vorschriften doppelt abfragen, und bepreist die Entlastung. Echte Gesetzestexte, nachgespielter Agentenlauf, angenommene Fallzahlen.",
+    "strip.note": "Findet Pflichten, deren Angaben sich überschneiden, und bepreist die Entlastung. Echte Gesetzestexte, nachgespielter Agentenlauf, angenommene Fallzahlen.",
     "theme.tip": "Dunkles oder helles Design",
     "lang.label": "Sprache",
     "kpis.label": "Kennzahlen",
@@ -64,7 +68,7 @@ export const COPY = {
     "decide.register_retrieval": "Registerabruf freigeben",
     "decide.keep": "Beide behalten",
     "decide.lead": "Sie sind dran:",
-    "decide.ask": "Geben Sie eine Option frei, dann entfällt eine Meldepflicht.",
+    "decide.ask": "Eine Freigabe streicht eine Berichtspflicht; wer beide behält, begründet es.",
     "byline.label": "Erstellt von",
     "byline.linkedin": " auf LinkedIn (öffnet in einem neuen Tab)",
     "byline.website": "Website von Victor Pflüger (öffnet in einem neuen Tab)",

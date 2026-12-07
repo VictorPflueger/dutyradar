@@ -6,10 +6,11 @@
 // a law picked on the map says in the story how it relates to the step. EN | DE in the header switches
 // every word without a reload, and the address keeps the choice (?lang=de).
 
-import { STEP_IDS, CHOICES, factsOf, words } from "./story.js";
+import { STEP_IDS, CHOICES, factsOf, countsOf, words } from "./story.js";
 import { t, applyCopy } from "./copy.js";
-import { fillFigures, drawStepLabels, drawKpis, createLawMap, drawEvidence, drawStory, lawsOf } from "./view.js";
+import { fillFigures, fillTerms, drawStepLabels, drawKpis, createLawMap, drawEvidence, drawStory, lawsOf } from "./view.js";
 import { createPanel } from "./panel.js";
+import { loadInventory } from "./lists.js";
 
 /** Real milliseconds Play takes from each step to the next; the last step comes at once. ?speed=2 to 20
  *  plays faster, for rehearsals and the tests. */
@@ -26,8 +27,12 @@ async function boot() {
   const D = window.DUTY_RADAR;
   if (!D) throw new Error("data/story.js did not load. Deploy it next to index.html and reload.");
   const F = factsOf(D);
+  // The funnel, the target's counts and the duty types by addressee come from the inventory (A2, A3), so it
+  // loads before the first screen; without it the page still starts and leaves those counts out.
+  try { F.counts = countsOf(await loadInventory()); } catch (err) { console.warn("[Duty Radar] data/inventory.js did not load:", err); }
   const map = createLawMap(F);
   fillFigures(F);
+  fillTerms(F);
 
   const ui = {
     play: $("play"),
@@ -193,7 +198,7 @@ async function boot() {
 
   const panel = createPanel({
     F,
-    getState: () => ({ lang: state.lang, index: state.index, w }),
+    getState: () => ({ lang: state.lang, index: state.index, w, decision: state.index === LAST ? state.decision : null }),
     onMark: (kind) => map.mark(kind ? lawsOf(F, kind) : []),
     onSelect: (id) => { map.select(id); drawStory(F, w, state.index, state.decision, id); },
     onGo: (index) => goTo(index)

@@ -116,22 +116,27 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   background: var(--vc-bg-sunken);
   border-right: 1px solid var(--vc-border-subtle);
 }
-.stage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
-.stage-head h2 { margin: 0; font-size: 1.5rem; }
-.stage-meta { margin: 0; color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); font-variant-numeric: tabular-nums; }
+/* The chain of terms over the map (A2): each count opens its rung on the ladder; the date follows on its line. */
+.stage-head { line-height: 1.3; }
+.stage-head h2 { display: inline; margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.stage-meta { display: inline; margin: 0 0 0 10px; color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chain-sep { color: var(--vc-text-muted); font-weight: var(--vc-weight-regular); }
 
 /* The law map (DR-02): two columns of laws by topic, each law named in words with its duties and how many
    sit in clusters. A row is one button that opens the law's duties; the bar behind the count compares it
    with the largest law. Hover adds nothing the row doesn't say. */
 .lawmap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 14px; }
 .lawmap-col { display: grid; gap: 2px; min-width: 0; }
-.lawmap-head, .law { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem 2.8rem 1.25rem; align-items: center; column-gap: 6px; }
+/* A1: each column is wider than its head's longest word, so the heads keep 8 px or more between them. */
+.lawmap-head, .law { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.6rem 3.6rem 1.25rem; align-items: center; column-gap: 6px; }
 .lawmap-head { margin: 0; padding: 0 6px 2px; border-bottom: 1px solid var(--vc-border); color: var(--vc-text-muted); font-size: 0.75rem; font-weight: var(--vc-weight-semibold); line-height: 1.1; }
 .lawmap-head .h-law { grid-column: 1 / 3; }
 .lawmap-head .h-duties { grid-column: 3; }
 .lawmap-head .h-twice { grid-column: 4; }
 /* A column's name breaks only between words: wider than its column, it reaches left over the empty head. */
 .lawmap-head .h-duties, .lawmap-head .h-twice { justify-self: end; text-align: end; overflow-wrap: normal; }
+/* Too wide for its column, the clusters head runs to the right, over the empty A and B column, never left. */
+.lawmap-head .h-twice { justify-self: safe end; margin-inline-start: 4px; }
 .topic { display: grid; gap: 1px; }
 .topic-name { margin: 6px 0 1px; padding: 0 6px; color: var(--vc-text-muted); font-size: 0.75rem; font-weight: var(--vc-weight-semibold); line-height: 1.2; }
 .laws { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
@@ -227,18 +232,28 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .chips li { margin: 0; }
 .ev-note { margin: 0; color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); }
 
-.targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.target { display: grid; gap: 2px; padding: 10px 14px 12px; background: var(--vc-bg-subtle); border-radius: var(--vc-radius-sm); }
-.target dt { font-weight: var(--vc-weight-semibold); }
-.target dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
-.target-share { font-family: var(--vc-font-display); font-size: 2.4rem; font-weight: var(--vc-weight-display); line-height: 1.05; }
-.target-note { color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); }
+/* The official targets (A2, E3): a row each, the share, the official wording and its source; under them
+   what the radar counts. */
+.targets { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 0; margin: 0; }
+.target { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 12px; padding: 6px 12px; background: var(--vc-bg-subtle); border-radius: var(--vc-radius-sm); }
+.target dd { display: grid; margin: 0; line-height: 1.3; }
+.target-share { font-family: var(--vc-font-display); font-size: 1.6rem; font-weight: var(--vc-weight-display); line-height: 1.1; white-space: nowrap; }
+.target-name { font-weight: var(--vc-weight-semibold); }
+.target-source { justify-self: start; font-size: 0.8125rem; }
+.target-source .vc-icon { --vc-icon-size: 0.85em; }
+.target-counts { margin: 0; font-size: var(--vc-font-size-sm); line-height: 1.4; }
 
-.twin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.twin-law { display: grid; gap: 6px; align-content: start; padding: 10px 12px; background: var(--vc-feature-bg); border: 2px solid var(--vc-feature-solid); border-radius: var(--vc-radius-sm); }
-.twin-law .law-text { font-size: 1.05rem; border-color: var(--vc-feature-border); }
-.twin-law .ev-link { font-size: var(--vc-font-size-sm); }
-.shared { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+/* One cluster of 48 (A3): why this one, duty A and duty B with all their items, the shared ones in lilac,
+   and the sentence both read alike, once. */
+.ev-why { margin: 0; font-size: var(--vc-font-size-sm); line-height: 1.4; }
+.twin { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.twin-law { padding: 2px 8px; background: var(--vc-feature-bg); border: 1px solid var(--vc-feature-solid); border-radius: var(--vc-radius-sm); }
+.twin-law .ev-link { font-size: 0.8125rem; }
+.shared .chips { gap: 2px; }
+/* Items both duties ask for: solid lilac, here and in the list of clusters (A3). */
+.shared .vc-tag--feature, .member-items .vc-tag--feature { --_bg: var(--vc-feature-solid); --_fg: var(--vc-feature-on-solid); }
+.twin-text.law-text { font-size: 1rem; }
+.shared { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .shared-label { margin: 0; font-size: var(--vc-font-size-sm); font-weight: var(--vc-weight-semibold); }
 .ev-head--row { align-items: center; justify-content: space-between; }
 .ev-head--row .ev-label { flex: 1 1 auto; }
@@ -255,6 +270,9 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 @keyframes grow { from { transform: scaleX(0); } }
 .opt-value { min-width: 5.5rem; text-align: end; font-family: var(--vc-font-display); font-size: 1.25rem; font-weight: var(--vc-weight-display); }
 .opt-detail { grid-column: 1 / -1; color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); line-height: 1.3; }
+.opt-checked { margin: 0; font-size: var(--vc-font-size-sm); line-height: 1.35; }
+/* What to check before acting on a draft: it may reach further than the relief priced (A4). */
+.dossier-check, .panel-check { margin: 0; padding: 4px 10px; background: var(--vc-warning-bg); border-inline-start: 3px solid var(--vc-warning-border); color: var(--vc-text); font-size: var(--vc-font-size-sm); line-height: 1.4; }
 .ev-options[data-compact="true"] .opts { gap: 8px; }
 
 .ev-nothing { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); }
@@ -355,7 +373,9 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .discarded { background: transparent; border-style: dashed; }
 .cluster[data-priced="true"] { background: var(--vc-feature-bg); border-color: var(--vc-feature-border); }
 .cluster-members { gap: 2px; margin-top: 4px; font-size: 0.8125rem; content-visibility: visible; }
-.member { margin: 0; }
+/* Each duty of a cluster with all its items, the shared ones in lilac (A3). */
+.member { display: grid; gap: 2px; margin: 0; padding-top: 3px; border-top: 1px solid var(--vc-border-subtle); }
+.member-items { display: flex; flex-wrap: wrap; gap: 3px; }
 .laws-topic h3 { margin: 10px 0 6px; color: var(--vc-text-muted); font-size: var(--vc-font-size-sm); }
 .law-item-abbr { color: var(--vc-text-muted); }
 
@@ -370,6 +390,16 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .rung-def { color: var(--vc-text-muted); font-size: 0.8125rem; line-height: 1.35; }
 .rung[data-current="true"] .rung-def { color: inherit; }
 .rung-sub { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; font-size: 0.8125rem; }
+/* The rung a count of the chain opened, in lilac: what that count counts (A2). */
+.rung[data-chosen="true"] { background: var(--vc-feature-bg); border-inline-start-color: var(--vc-feature-solid); }
+.rung-words { max-width: 72ch; }
+.rung-words > * + * { margin-top: 3px; }
+.rung-table { grid-column: 1 / -1; margin-top: 4px; }
+.types td, .types th { font-size: 0.8125rem; line-height: 1.35; }
+.types .type-words { color: var(--vc-text-muted); }
+.types tr[data-type="MELDEPFLICHT"] > *, .types tr[data-type="DOKUMENTATIONSPFLICHT"] > * { background: var(--vc-bg-subtle); }
+.rules { display: grid; gap: 2px; margin: 4px 0 8px; padding-inline-start: 1.3rem; font-size: 0.8125rem; line-height: 1.35; }
+.rules li { margin: 0; }
 
 /* The comparison: the law's text in ink, the agent's reading in lilac, this page's reading in grey. */
 .compare { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.35; }
@@ -377,7 +407,20 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .compare thead th { font-size: var(--vc-font-size-sm); }
 .compare thead th[data-pair] { white-space: nowrap; }
 .compare tbody th { width: 8.5rem; color: var(--vc-text-muted); font-weight: var(--vc-weight-semibold); }
-.compare .quote { margin: 0; padding: 0 0 0 8px; border-inline-start: 3px solid var(--vc-border-strong); font-family: inherit; font-size: inherit; font-style: normal; line-height: 1.4; color: var(--vc-text); }
+.panel .quote { margin: 4px 0 0; padding: 0 0 0 8px; border-inline-start: 3px solid var(--vc-border-strong); font-family: inherit; font-size: inherit; font-style: normal; line-height: 1.4; color: var(--vc-text); }
+.compare .quote { margin: 0; }
+/* The criteria a cut must meet (A3), each with its status: shown in fjord, assumed in amber, open in ink. */
+.criteria { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.criteria > li { margin: 0; padding: 5px 10px 6px; background: var(--vc-bg); border: 1px solid var(--vc-border-subtle); }
+.kind[data-kind="shown"] { background: var(--vc-info-bg); border-color: var(--vc-info-border); color: var(--vc-info-text); }
+.kind[data-kind="open"] { background: transparent; border-style: dashed; border-color: var(--vc-border-strong); }
+/* An option before its figure (A4): what happens, an example, the duties, the rulebook or register, who acts. */
+.option-info > * { margin: 0 0 8px; }
+.option-info .derive-h { margin-bottom: 2px; }
+.info-duties { display: grid; gap: 2px; padding: 0; list-style: none; }
+.info-duties li { margin: 0; }
+.option-info .sources { margin-top: -4px; }
+.derive-price { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--vc-border); }
 .panel .vc-table th, .panel .vc-table td { padding: 4px 8px; vertical-align: top; }
 .panel .vc-table thead th { font-size: 0.75rem; }
 .inputs .input-source a { font-weight: var(--vc-weight-regular); }
@@ -410,6 +453,10 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .sens-cell { width: 45%; }
 .sens-bar { display: block; height: 8px; width: calc(var(--p) * 100%); background: var(--vc-data-2); }
 .sources { display: grid; gap: 2px; padding-inline-start: 1.1rem; }
+
+/* The guides' two chapters of terms, drawn from the ladder (js/view.js, fillTerms): closer rows, so each
+   chapter fits a laptop screen in German too. */
+.vc-guide tbody[data-terms] th, .vc-guide tbody[data-terms] td { padding-block: 5px; vertical-align: top; }
 
 /* ---------------------------------------------------------------- the strip under the header, and boot */
 
@@ -467,7 +514,7 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .steps .vc-step__label { font-size: var(--vc-font-size-sm); }
   .law-abbr { display: none; }
   /* Without the short titles the names take the room: a long German name keeps one line where it can. */
-  .lawmap-head, .law { grid-template-columns: minmax(0, 1fr) 0 3.1rem 2.8rem 1.25rem; column-gap: 5px; }
+  .lawmap-head, .law { grid-template-columns: minmax(0, 1fr) 0 3.1rem 3.6rem 1.25rem; column-gap: 5px; }
   .story { padding: 18px 20px 20px; gap: 14px; }
   .story-title { font-size: 1.5rem; }
   .story-text { font-size: 1.05rem; }
@@ -476,9 +523,10 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   :root { --fs-kpi: 1.5rem; --gap: 10px; }
   /* Room in the header for German and for browsers that set text a little wider: the buttons keep one
      line also when a decision widens the key figures. */
-  .app-header { gap: 10px; min-height: 72px; }
-  .brand { gap: 10px; }
-  .brand-name { font-size: 1.45rem; }
+  .app-header { gap: 8px; min-height: 72px; padding-inline: 12px; }
+  .brand { gap: 8px; }
+  .brand-name { font-size: 1.3rem; }
+  .kpi .vc-stat__label, .kpi-note.vc-stat__note { font-size: 0.75rem; }
   .header-actions { gap: 8px; }
   .lang-switch .vc-button { --_px: 10px; min-width: 2.6rem; }
   .kpis { gap: 6px; }
@@ -488,8 +536,8 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .stage { padding: 12px 16px 14px; }
   .opt { grid-template-columns: minmax(8rem, 12.5rem) minmax(0, 1fr) auto; }
 }
-/* Laptop screens shared at 1280 × 720 or 1366 × 768: everything stays in view. */
-@media (max-height: 820px) and (min-width: 961px) {
+/* Laptop screens shared at 1280 × 720 to 1536 × 864 or 1440 × 900: everything stays in view. */
+@media (max-height: 900px) and (min-width: 961px) {
   .app-header { min-height: 64px; padding-block: 6px; }
   .kpi.vc-stat { padding-block: 4px 5px; }
   .player { padding-block: 6px; }
@@ -505,19 +553,19 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .laws { gap: 0; }
   .stage-meta { font-size: 0.8125rem; }
   .who-line, .law-line { padding: 3px 10px; font-size: 0.8125rem; line-height: 1.3; }
-  .compare-open.vc-button { --_h: 30px; }
-  .ev { gap: 6px; padding: 9px 12px 10px; }
+  .compare-open.vc-button { --_h: 28px; }
+  .ev { gap: 4px; padding: 8px 12px 9px; }
   .law-text { font-size: 1rem; padding-block: 3px; }
-  .twin-law { padding: 5px 8px; gap: 3px; }
-  .twin-law .law-text { font-size: 0.9rem; }
+  .twin-text.law-text { font-size: 0.9375rem; padding-block: 1px; }
+  .twin-law { padding-block: 1px; }
   .ev-gloss, .opt-detail { font-size: 0.8125rem; }
   .opts { gap: 6px; }
   .target { padding: 6px 12px 8px; }
   .target-share { font-size: 1.9rem; }
   .opt-value { font-size: 1.1rem; }
-  .story { gap: 8px; padding: 10px 16px; }
+  .story { gap: 6px; padding: 10px 16px; }
   .story-title { font-size: 1.35rem; }
-  .story-text { font-size: 1rem; }
+  .story-text { font-size: 0.9375rem; }
   .agent { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 10px; padding: 8px 12px 10px; }
   .agent figcaption { margin: 0; }
   .agent blockquote { font-size: 0.975rem; }
