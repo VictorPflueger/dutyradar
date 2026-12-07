@@ -101,15 +101,15 @@ check(X && !offLadder.length, `counts: the inventory counts what the ladder coun
 
 // ---- the three key figures, step by step --------------------------------------------------------------
 // Answer first: before anything runs they show what the case puts at stake (203 of 745 asked twice, the
-// merge's relief, 0 of the 107 duties the target asks for); an approval takes the relief at stake off the
-// table and strikes the old value through, keeping both leaves it.
+// merge's relief, 0 of the 107 duties the target asks for); a decision takes the relief at stake off the
+// table and strikes the old value through: an approval takes it, keeping both declines it with a reason.
 const k = (index, decision = null) => S.kpisAt(F, index, decision);
 const before = [203, 745, mergeRelief, null, "pending", 0, null, 107];
 const expect = [
   [k(0), before], [k(1), before], [k(2), before], [k(3), before], [k(4), before],
   [k(4, "merge"), [203, 745, 0, mergeRelief, "decided_merge", 1, 0, 107]],
   [k(4, "register_retrieval"), [203, 745, 0, mergeRelief, "decided_register_retrieval", 1, 0, 107]],
-  [k(4, "keep"), [203, 745, mergeRelief, null, "decided_keep", 0, null, 107]],
+  [k(4, "keep"), [203, 745, 0, mergeRelief, "decided_keep", 0, null, 107]],
   // A decision belongs to the last step: back at "Pricing" the relief is at stake again.
   [k(3, "merge"), before]
 ];

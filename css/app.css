@@ -296,12 +296,15 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .agent figcaption { margin-bottom: 6px; }
 .agent blockquote { margin: 0; padding: 0; border: 0; color: var(--vc-text); font-size: 1.05rem; line-height: 1.45; text-wrap: pretty; }
 .decision { display: grid; gap: 12px; }
-.decision-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.decision-actions .vc-button { --_h: var(--hit); }
+/* At the decision the options are the choice itself, of equal weight: Vici's hexagon radio before each
+   name, the chosen row marked as the law you selected is; the bar's one button records it (A4c). */
+.opts-group .opt { padding: 3px 8px 3px 6px; }
+.opts-group .opt:has(input:checked) { background: var(--vc-surface-selected); box-shadow: inset 3px 0 0 var(--vc-accent); }
+.opt-name.vc-radio { align-items: center; column-gap: 8px; font-size: inherit; line-height: 1.25; }
 
 /* The ask bar: what the page waits for, in words, with the one button, right under the step (Vici,
    Presenting step by step). It sticks to the bottom of the story however long the step grows, and its
-   button draws the eye until it is pressed. At the decision the same bar holds the three options. */
+   button draws the eye until it is pressed. At the decision the same bar records the option chosen above. */
 .ask {
   position: sticky;
   bottom: 0;
@@ -321,9 +324,7 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .ask-text { flex: 1 1 16rem; margin: 0; font-size: 1.0625rem; line-height: 1.4; text-wrap: pretty; }
 .ask-lead { color: var(--vc-accent-text); font-weight: var(--vc-weight-semibold); }
 .ask[data-state="working"] .ask-lead { color: var(--vc-text-muted); font-weight: var(--vc-weight-regular); }
-.ask--decision { flex-direction: column; align-items: stretch; }
-.ask--decision .ask-text { flex: none; }
-.play.vc-button { --_h: var(--hit); flex: none; min-width: 9.5rem; }
+.play.vc-button, .decide.vc-button { --_h: var(--hit); flex: none; min-width: 9.5rem; }
 /* The button to press draws the eye with Vici's vc-attention, which js/main.js sets and clears. Once the
    story is over the bar says so in ink and offers a new start. */
 .ask[data-state="done"] { border-left-color: var(--vc-border-strong); }
@@ -575,12 +576,7 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .app-strip { min-height: 36px; }
   .ask { padding: 6px 8px 6px 14px; }
   .ask-text { font-size: 1rem; }
-  .ask--decision { gap: 8px; }
-  /* The three choices keep one row, in German too: closer padding, and the first choice's check gives
-     way, its fill and ring still marking it. */
-  .decision-actions { gap: 8px; }
-  .decision-actions .vc-button { --_px: 12px; }
-  .decision-actions .vc-icon { display: none; }
+  .opts-group .opt { padding-block: 2px; }
 }
 @media (max-width: 1180px) {
   .app-header { grid-template-columns: 1fr auto; }
@@ -631,6 +627,7 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 @media (forced-colors: active) {
   .ask { border-color: CanvasText; border-left-color: Highlight; }
   .ask .vc-attention, .decision .vc-attention { outline: 3px solid Highlight; outline-offset: 2px; }
+  .opts-group .opt:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
   .law-fill, .opt-fill { forced-color-adjust: none; background: CanvasText; }
   .twin-law, .ev-dossier { border-color: Highlight; }
   .law[data-hl="true"], .law[data-selected="true"], .law[data-pick]:not([data-pick=""]) { outline: 2px solid Highlight; outline-offset: -2px; }

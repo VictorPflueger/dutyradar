@@ -13,7 +13,10 @@
 //             marker
 //   kpis      the three key figures (data-vc-kpi), top right, answering first with the values
 //             js/story.js computes at every step, before and after each decision
-//   decide    each of the three decisions: the title states the result, the outcome says why in words,
+//   decide    the decision weighs the options the same (A4c): they are a group of radios with none chosen,
+//             and the bar holds one primary button, which records the choice and takes its name; pressed
+//             with nothing chosen it decides nothing and takes the focus to the options; the arrow keys
+//             move the choice, not the step. Then each of the three decisions: the title states the result, the outcome says why in words,
 //             the key figures, the dossier (the reports named in words, the reason in words, the draft
 //             wording); the bar says the story is over and Start again starts it over; the decision stays
 //             when the presenter steps back and forth, and Back to the start clears it
@@ -29,7 +32,7 @@
 //             overlap is caught
 //   layout    at 1920 × 1080, 1536 × 864, 1440 × 900, 1366 × 768 and 1280 × 720, in English and German, light
 //             and dark, in all five steps and after a decision: nothing scrolls or overflows, no count leaves its tile,
-//             the bar that asks and the decision's buttons are in view, every option shows in full above
+//             the bar that asks, the decision's button and its options are in view, every option shows in full above
 //             the decision's bar, the header keeps one row; a list opened beside the story fits the screen
 //             below the steps and leaves the law map in view; at 375 px the page reflows without sideways
 //             scrolling and the bar keeps to the bottom of the screen without covering the end of the step
@@ -38,7 +41,7 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
-import { APP_ROOT, launchBrowser, serveStatic, wanted, outDir, openPage, closeGuide, VIEWPORTS } from "./lib/harness.mjs";
+import { APP_ROOT, launchBrowser, serveStatic, wanted, outDir, openPage, closeGuide, VIEWPORTS, decideOn, chooseOption } from "./lib/harness.mjs";
 
 const sandbox = { window: {} };
 vm.createContext(sandbox);
@@ -152,7 +155,7 @@ try {
     // E2: the steps are named with nouns.
     const NEXT = { en: ["Next: Reading", "Next: Matching", "Next: Pricing", "Next: Decision"], de: ["Weiter: Erfassung", "Weiter: Abgleich", "Weiter: Bepreisung", "Weiter: Entscheidung"] };
     const LEAD = { en: "Your turn:", de: "Sie sind dran:" };
-    const DECISION = { en: "Your turn: Approve an option and one reporting duty goes; keeping both needs a reason.", de: "Sie sind dran: Eine Freigabe streicht eine Berichtspflicht; wer beide behält, begründet es." };
+    const DECISION = { en: `Your turn: ${COPY.en["decide.ask"]}`, de: `Sie sind dran: ${COPY.de["decide.ask"]}` };
     for (const lang of ["en", "de"]) {
       const { page, ctx, errors } = await open(`?guide=0&speed=20&lang=${lang}`);
       const visits = [];
@@ -245,8 +248,31 @@ try {
     for (const choice of S.CHOICES) {
       const { page, ctx, errors } = await open("?guide=0&step=decide");
       const before = await view(page);
-      const buttons = await page.evaluate(() => [...document.querySelectorAll("#decision [data-choice]")].map((b) => b.offsetParent !== null));
-      await page.click(`#decision [data-choice="${choice}"]`);
+      // Equal weight (A4c): three radios, none chosen, none styled apart; one button in the bar, the primary.
+      const choice0 = await page.evaluate(() => {
+        const radios = [...document.querySelectorAll('#evidence .opts-group[role="radiogroup"] input[type="radio"][name="choice"]')];
+        const rows = radios.map((r) => r.closest(".opt"));
+        const bar = [...document.querySelectorAll("#decision button")];
+        return {
+          values: radios.map((r) => r.value).join(), checked: radios.filter((r) => r.checked).length, shown: radios.every((r) => r.closest("label").getClientRects().length > 0),
+          alike: new Set(rows.map((li) => `${li.className}|${getComputedStyle(li).backgroundColor}|${getComputedStyle(li.querySelector(".opt-name")).fontWeight}`)).size === 1,
+          bar: bar.map((b) => b.id).join(), primary: bar.length === 1 && bar[0].classList.contains("vc-attention") && !/vc-button--(outline|secondary|ghost)/.test(bar[0].className), label: document.getElementById("decide-label").textContent
+        };
+      });
+      // Pressed with nothing chosen: nothing is decided, the live region says why, the focus goes to the options.
+      await page.click("#decide");
+      const early = await page.evaluate(() => ({ decision: window.dutyRadar.state.decision, said: document.getElementById("announce").textContent, focus: document.activeElement?.name || "" }));
+      // The arrow keys move the choice within the group, not the step.
+      await chooseOption(page, "merge");
+      await page.keyboard.press("ArrowDown");
+      const moved = await page.evaluate(() => ({ index: window.dutyRadar.state.index, choice: window.dutyRadar.state.choice, label: document.getElementById("decide-label").textContent }));
+      await chooseOption(page, choice);
+      const label = await page.evaluate(() => document.getElementById("decide-label").textContent);
+      check(choice0.values === S.CHOICES.join() && choice0.checked === 0 && choice0.shown && choice0.alike && choice0.bar === "decide" && choice0.primary && choice0.label === COPY.en["decide.record"]
+        && early.decision === null && early.said === COPY.en["decide.first"] && early.focus === "choice"
+        && moved.index === 4 && moved.choice === "register_retrieval" && moved.label === COPY.en["decide.register_retrieval"] && label === COPY.en[`decide.${choice}`],
+        `decide: ${choice}: the options weigh the same, a group of radios with none chosen, and the bar's one primary button reads "${choice0.label}"; pressed early it decides nothing and goes to the options; the arrows move the choice; chosen, it reads "${label}"`);
+      await page.click("#decide");
       const v = await view(page);
       const shown = await page.evaluate(() => ({
         title: document.getElementById("story-title").textContent,
@@ -261,7 +287,7 @@ try {
       const named = shown.dossier.includes(norm(w.evidence.entry[choice])) && shown.dossier.includes(w.evidence.reason(o.reason.code)) && !shown.dossier.includes(o.reason.code);
       const dossierOk = named && (choice === "keep" ? shown.dossier.includes(norm(w.evidence.keptText)) : shown.dossier.includes(norm(o.wording)) && shown.dossier.includes("[Entwurf, rechtlich zu prüfen]") && shown.dossier.includes(norm(o.gist)));
       const over = v.ask.state === "done" && !v.ask.hidden && v.ask.lead === w.ask.done && v.ask.what === w.ask.over && v.play === w.ask.again && !v.ask.attention;
-      check(buttons.every(Boolean) && tilesMatch(before, expected("en", 4)) && v.decision === choice && tilesMatch(v, expected("en", 4, choice)) && shown.title === w.decided[choice].title && shown.outcome === w.decided[choice].text && shown.outcomeShown && !shown.actionsShown && dossierOk && over && shown.focus === "decision-outcome", `decide: ${choice}: the title "${shown.title}", the outcome, the key figures (${show(v)}), the dossier${dossierOk ? "" : " (dossier wrong)"} and the bar that says it is over${over ? "" : " (bar wrong)"}`);
+      check(tilesMatch(before, expected("en", 4)) && v.decision === choice && tilesMatch(v, expected("en", 4, choice)) && shown.title === w.decided[choice].title && shown.outcome === w.decided[choice].text && shown.outcomeShown && !shown.actionsShown && dossierOk && over && shown.focus === "decision-outcome", `decide: ${choice}: the title "${shown.title}", the outcome, the key figures (${show(v)}), the dossier${dossierOk ? "" : " (dossier wrong)"} and the bar that says it is over${over ? "" : " (bar wrong)"}`);
       await page.keyboard.press("ArrowLeft");
       const back = await view(page);
       await page.keyboard.press("ArrowRight");
@@ -272,7 +298,7 @@ try {
       const anew = await view(page);
       check(anew.index === 0 && anew.decision === null && anew.ask.state === "waiting" && anew.ask.attention === true && tilesMatch(anew, expected("en", 0)), `decide: ${choice}: Start again goes back to the target, the decision cleared`);
       await page.click('#steps [data-step="decide"] button');
-      await page.click(`#decision [data-choice="${choice}"]`);
+      await decideOn(page, choice);
       await page.click("#restart");
       await page.click('#steps [data-step="decide"] button');
       const cleared = await view(page);
@@ -333,7 +359,7 @@ try {
         const states = [...IDS.map((id, i) => [id, i, null]), ...S.CHOICES.map((c) => [`decided ${c}`, 4, c])];
         for (const [name, i, decision] of states) {
           await page.evaluate((n) => { window.dutyRadar.restart(); window.dutyRadar.goTo(n); }, i);
-          if (decision) await page.click(`#decision [data-choice="${decision}"]`);
+          if (decision) await decideOn(page, decision);
           await page.waitForTimeout(150);
           screens += 1;
           for (const p of recordIdProblems(await page.evaluate(() => document.body.innerText), IDS_OF_DATA)) found.push(`${lang} ${name}: ${p}`);
@@ -405,7 +431,7 @@ try {
         let least = Infinity;
         for (const [i, decision] of [[0, null], [2, null], [4, "merge"], [4, "register_retrieval"], [4, "keep"]]) {
           await page.evaluate(([n]) => { window.dutyRadar.restart(); window.dutyRadar.goTo(n); }, [i]);
-          if (decision) await page.click(`#decision [data-choice="${decision}"]`);
+          if (decision) await decideOn(page, decision);
           await page.waitForTimeout(450);
           const m = await lines(page);
           const h = hits(m);
@@ -426,7 +452,7 @@ try {
       const cut = [...document.querySelectorAll(".law-name, .law-duties, .law-twice, .topic-name, .kpi .vc-stat__label, .kpi-value, .kpi-note, .vc-step__label, .opt-name, .opt-value, .brand-name")].filter((el) => el.getClientRects().length && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.trim().slice(0, 24));
       const lawOut = [...document.querySelectorAll("#lawmap button.law")].filter((li) => { const r = li.getBoundingClientRect(); const a = li.querySelector(".law-duties").getBoundingClientRect(); return a.right > r.right + 0.5 || a.bottom > r.bottom + 0.5; }).map((li) => li.dataset.id);
       const story = document.getElementById("story").getBoundingClientRect();
-      const buttons = [...document.querySelectorAll("#decision [data-choice]")].filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect());
+      const buttons = [...document.querySelectorAll('#decide, #evidence input[name="choice"]')].filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect());
       const hidden = buttons.filter((r) => r.bottom > story.bottom + 0.5 || r.top < story.top).length;
       // The bar that asks, whichever shows, sits inside the story and on the screen.
       const bar = ["ask", "decision-bar"].map((id) => document.getElementById(id)).find((el) => el.getClientRects().length);
@@ -463,7 +489,7 @@ try {
           const states = [...IDS.map((id, i) => [id, i, null]), ["decided", 4, "merge"]];
           for (const [name, i, decision] of states) {
             await page.evaluate(([n]) => window.dutyRadar.goTo(n), [i]);
-            if (decision) await page.click(`#decision [data-choice="${decision}"]`);
+            if (decision) await decideOn(page, decision);
             await page.waitForTimeout(950);
             const m = await measure(page);
             if (name === "twice") {
@@ -529,8 +555,8 @@ try {
       }));
     }
     await page.evaluate(() => window.dutyRadar.goTo(4));
-    await page.locator("#decide-merge").scrollIntoViewIfNeeded();
-    await page.click("#decide-merge");
+    await page.locator('#evidence input[name="choice"][value="merge"]').scrollIntoViewIfNeeded();
+    await decideOn(page, "merge");
     const footer = await page.evaluate(() => {
       const range = document.createRange(); range.selectNodeContents(document.querySelector(".strip-note")); const note = range.getBoundingClientRect();
       const by = document.querySelector(".app-strip .vc-byline").getBoundingClientRect();

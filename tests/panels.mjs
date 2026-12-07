@@ -363,8 +363,8 @@ try {
         await atStep(page, step, decision);
         const t = await tile();
         const k = S.kpisAt(F, step, decision);
-        const taken = decision === "merge" || decision === "register_retrieval";
-        if (taken ? t.pre : t.pre !== upTo) off.push(`${step + 1}${decision ? ` ${decision}` : ""}: before the value "${t.pre}"`);
+        // "Up to" until a decision; any decision closes what was at stake, keeping both too (owner's choice, 2.3.0).
+        if (decision ? t.pre : t.pre !== upTo) off.push(`${step + 1}${decision ? ` ${decision}` : ""}: before the value "${t.pre}"`);
         if (norm(t.main) !== norm(w.money(k.stake.value))) off.push(`${step + 1}: value ${t.main}`);
         // Until a decision the note marks the assumption; after one it says what was decided.
         if (!decision && (!assumed.test(t.note) || !t.note.includes(fmt(F.businesses, lang)))) off.push(`${step + 1}: note "${t.note}" marks no assumption`);

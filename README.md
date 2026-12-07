@@ -14,12 +14,12 @@ The federal and state governments agreed on 4 December 2025 to cut reporting and
 
 A domain expert who sees only the screens should know what each term means, that an overlap is not a cut, and what each option would change.
 
-- The terms. Over the law map a chain of counts: 31 laws (19 acts, 12 ordinances) › 778 sections › 4,904 sentences › 745 duties › 6 duty types; each count opens its rung on the ladder. The ladder defines act and ordinance and holds a table of the six duty types: what a business does, the law's words, the count at businesses and the administration, the target. "Reporting duty" (Berichtspflicht) is the type the target cuts, the statistics acts' duty to answer surveys included. Both guides take their definitions from the ladder.
+- The terms. Over the law map a chain of counts: 31 laws (19 acts, 12 ordinances) › 778 sections › 4,904 sentences › 745 duties › 6 duty types; each count opens its rung on the ladder. The ladder defines act and ordinance and tabulates the six duty types: what a business does, the law's words, the counts at businesses and administration, the target. "Reporting duty" (Berichtspflicht) is the type the target cuts, the statistics acts' duty to answer surveys included. Both guides take their definitions from the ladder.
 - The target. Step 1 quotes both official targets with their sources and says what the radar counts: 320 reporting duties, the administration's 43 included; a third is 107.
-- Overlaps, not cuts. The first key figure reads Overlaps, 203 of 745, "to check, not to cut". Step 3 shows a funnel: 745 duties › 203 with overlapping items (48 clusters) › 100 share more than master data (32 clusters) › 2 priced (1 cluster) › cut only after approval. The list of clusters states the five rules and shows every duty with all its items, the shared ones marked. Step 3 says the priced pair was chosen for this demo and why; the other 47 are not priced.
+- Overlaps, not cuts. The first key figure reads Overlaps, 203 of 745, "to check, not to cut". Step 3 shows a funnel: 745 duties › 203 with overlapping items (48 clusters) › 100 share more than master data (32 clusters) › 2 priced (1 cluster) › cut only after approval. The list of clusters states the five rules and shows every duty with all its items, the shared ones marked. Step 3 says why the demo prices this pair; the other 47 are not priced.
 - Compare and check. Before a cut, five criteria, each shown, assumed or open: the same businesses, the same survey unit, the same items defined alike, no binding rule, a person's approval. One line at the options sums them up.
-- The options. Each names its rulebook or register and who would act; its panel starts with what happens, an example, the duties, the actors and what is open, then where the figure comes from. Keeping both brings €0 and no cost to implement but needs a reason. A note says what to check: the merge's draft repeals § 9 (1) ProdGewStatG in full; the register meant is the statistics register.
-- The steps are nouns: Target · Reading · Matching · Pricing · Decision. The law list's column heads no longer touch, and the page fits 1536 × 864 and 1440 × 900 too.
+- The options. Each names its rulebook or register and who would act; its panel starts with what happens, an example, the duties, the actors and what is open, then the figure's derivation. Keeping both brings €0 and no cost to implement but needs a reason. At the decision the three weigh the same, and one button records the choice. A note says what to check: the merge's draft repeals § 9 (1) ProdGewStatG in full; the register meant is the statistics register.
+- The steps are nouns: Target · Reading · Matching · Pricing · Decision. The law list's column heads no longer touch; the page also fits 1536 × 864 and 1440 × 900.
 
 ## How to show it
 
@@ -31,7 +31,7 @@ The page opens with How it works, Vici's guide; its last chapter is the talk tra
 | 2 Reading | The laws fill in with their duties; one duty with its sentence and section | "745 duties": every duty with its sentence |
 | 3 Matching | The funnel; one cluster of 48, duty A and duty B, why this one, the items asked in both | "Compare and check": the criteria, then the law's text |
 | 4 Pricing | Three options, each with its rulebook or register and who acts | An option's amount: what happens, then where the figure comes from |
-| 5 Decision | Approve merge, approve register lookup or keep both | The dossier entry and the key figures that move |
+| 5 Decision | Three options of equal weight; the one button records the choice | The dossier entry and the key figures that move |
 
 [DEMO_SCRIPT.md](DEMO_SCRIPT.md) has the talk track in both languages and short answers to the questions a first look raises.
 
@@ -42,7 +42,7 @@ They sit top right and answer first; only the decision moves them. Each opens wh
 | Key figure | What it tells the customer | In this run |
 |---|---|---|
 | Overlaps | How many duties overlap another's items: candidates to check, not cuts | 203 of 745 duties in 31 laws sit in 48 clusters |
-| Relief at stake a year | Up to what the merge saves businesses, by the federal compliance-cost method, until a person approves it | Merge up to €1.51m; register lookup up to €1.45m net (businesses save €1.85m, the administration spends €0.39m, plus €250,000 once); keep €0 |
+| Relief at stake a year | Up to what the merge saves businesses, by the federal compliance-cost method, until a person decides; then €0 | Merge up to €1.51m; register lookup up to €1.45m net (businesses save €1.85m, the administration spends €0.39m, plus €250,000 once); keep €0 |
 | Reporting duties cut | How far that gets toward the target | A third of 320 is 107; one approval cuts 1 |
 
 ## What is real, counted, assumed or simulated
@@ -69,7 +69,7 @@ Address options: `?lang=de` German, `?guide=0` without the guide, `?guide=presen
 
 ## Tests
 
-`node tests/run-all.mjs` runs every suite, from the ladder and the derivation to the showcase in Chromium. [tests/README.md](tests/README.md) has the setup; GitHub Actions runs them on every push.
+`node tests/run-all.mjs` runs every suite, the showcase in Chromium included. [tests/README.md](tests/README.md) has the setup; GitHub Actions runs them on every push.
 
 ## Files
 

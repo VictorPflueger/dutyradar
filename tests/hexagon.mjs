@@ -19,7 +19,7 @@
 //        node tests/hexagon.mjs files       (parts 1 and 2 only, no browser)
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { APP_ROOT, ONLY, launchBrowser, serveStatic, NETWORK_NOISE } from "./lib/harness.mjs";
+import { APP_ROOT, ONLY, launchBrowser, serveStatic, NETWORK_NOISE, decideOn } from "./lib/harness.mjs";
 
 const NAME = "Duty Radar";
 
@@ -37,7 +37,7 @@ async function hexagonTour(page, visit, lang) {
     await visit(id);
   }
   for (const choice of ["merge", "register_retrieval", "keep"]) {
-    await page.click(`#decision [data-choice="${choice}"]`);
+    await decideOn(page, choice);
     await visit(`decided: ${choice}`);
     await page.click("#restart");
     await page.click('#steps [data-step="decide"] button');

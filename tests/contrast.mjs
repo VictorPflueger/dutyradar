@@ -5,7 +5,7 @@
 // comparison and both derivations, with a law selected and the counts of the story highlighted. The measure is tests/lib/contrast.mjs; it first proves itself on a
 // planted page.
 // Usage: NODE_PATH="$(npm root -g)" node tests/contrast.mjs
-import { APP_ROOT, launchBrowser, serveStatic, NETWORK_NOISE } from "./lib/harness.mjs";
+import { APP_ROOT, launchBrowser, serveStatic, NETWORK_NOISE, decideOn } from "./lib/harness.mjs";
 import { contrastShortfalls, settle } from "./lib/contrast.mjs";
 
 const server = await serveStatic(APP_ROOT, 8463);
@@ -57,7 +57,7 @@ try {
           await measure(id);
         }
         for (const choice of CHOICES) {
-          await page.click(`#decision [data-choice="${choice}"]`);
+          await decideOn(page, choice);
           await measure(`decided: ${choice}`);
           await page.click("#restart");
           await page.click('#steps [data-step="decide"] button');

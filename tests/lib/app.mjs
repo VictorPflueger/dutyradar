@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
-import { APP_ROOT } from "./harness.mjs";
+import { APP_ROOT, decideOn } from "./harness.mjs";
 
 const load = (file, name) => {
   const sandbox = { window: {} };
@@ -46,7 +46,7 @@ export function checks() {
 /** Goes to step `index` (0 to 4), optionally decides, and waits for the page to settle. */
 export async function atStep(page, index, decision = null) {
   await page.evaluate(([i]) => { window.dutyRadar.closePanel?.(); window.dutyRadar.restart(); window.dutyRadar.goTo(i); }, [index]);
-  if (decision) await page.click(`#decision [data-choice="${decision}"]`);
+  if (decision) await decideOn(page, decision);
   await page.waitForTimeout(120);
 }
 

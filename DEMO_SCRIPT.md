@@ -20,7 +20,7 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 | 2 Reading | Press Next, then open “745 duties”. | "Each count opens what it counts: here every duty, with its sentence." |
 | 3 Matching | Open “Compare and check”. | "An overlap prompts a check: of five criteria, four are open." |
 | 4 Pricing | Press the merge's amount. | "What happens, who acts, and where does it come from? Assumed: all 22,217 file both." |
-| 5 Decision | Click Approve merge. | "Only a person approves. Reporting duties cut: 1 of 107." |
+| 5 Decision | Choose the merge, then Approve merge. | "Only a person approves. Reporting duties cut: 1 of 107." |
 
 To close: "47 more clusters are waiting. The agent finds them, people decide."
 
@@ -32,7 +32,7 @@ To close: "47 more clusters are waiting. The agent finds them, people decide."
 | 2 Erfassung | Weiter drücken, dann „745 Pflichten“ öffnen. | „Jede Zahl öffnet, was sie zählt: hier jede Pflicht mit ihrem Satz.“ |
 | 3 Abgleich | „Vergleich und Prüfung“ öffnen. | „Eine Überschneidung wird geprüft: Vier von fünf Kriterien sind offen.“ |
 | 4 Bepreisung | Den Betrag beim Zusammenlegen drücken. | „Was passiert, wer handelt, und woher kommt der Betrag? Angenommen: Alle 22.217 melden doppelt.“ |
-| 5 Entscheidung | Zusammenlegen freigeben klicken. | „Nur ein Mensch gibt frei. Gestrichene Berichtspflichten: 1 von 107.“ |
+| 5 Entscheidung | Zusammenlegen wählen, dann freigeben. | „Nur ein Mensch gibt frei. Gestrichene Berichtspflichten: 1 von 107.“ |
 
 Zum Schluss: „47 weitere Bündel warten. Der Agent findet sie, Menschen entscheiden.“
 
