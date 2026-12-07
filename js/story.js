@@ -279,9 +279,11 @@ export function kpisAt(F, index, decision) {
   const decided = index === STEP_IDS.length - 1 && CHOICES.includes(decision) ? decision : null;
   const out = decided ? F.outcome[decided] : null;
   const taken = Boolean(out && out.relief > 0);
+  // Any decision closes what was at stake: an approval takes the relief (the tile turns green), keeping
+  // both declines it with a reason; either way €0 stays open, the old value struck through.
   return {
     twice: { value: F.clustered, of: F.duties },
-    stake: { value: taken ? 0 : F.stake, was: taken ? F.stake : null, note: decided ? `decided_${decided}` : "pending", done: taken, upTo: !taken },
+    stake: { value: decided ? 0 : F.stake, was: decided ? F.stake : null, note: decided ? `decided_${decided}` : "pending", done: taken, upTo: !decided },
     cut: { value: out ? out.reporting.removed : 0, was: out && out.reporting.removed ? 0 : null, of: F.target }
   };
 }
@@ -421,7 +423,7 @@ export function words(F, lang) {
       pending: de ? `Annahme: ${n(F.businesses)} melden doppelt` : `assumed: ${n(F.businesses)} file both`,
       decided_merge: de ? `bis zu ${m(o.merge.relief)} freigegeben` : `up to ${m(o.merge.relief)} approved`,
       decided_register_retrieval: de ? `bis zu ${m(o.register_retrieval.relief)} freigegeben` : `up to ${m(o.register_retrieval.relief)} approved`,
-      decided_keep: de ? "beide behalten, nichts gespart" : "both kept, nothing saved"
+      decided_keep: de ? "begründet behalten" : "kept with a reason"
     },
     cut: { label: de ? "Gestrichene Berichtspflichten" : "Reporting duties cut", of: de ? "von" : "of", note: de ? `Ziel: ein Drittel von ${n(F.reporting)}` : `target: a third of ${n(F.reporting)}` }
   };

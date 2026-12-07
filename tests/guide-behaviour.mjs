@@ -25,7 +25,7 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
-import { APP_ROOT, launchBrowser, serveStatic, wanted, outDir, NETWORK_NOISE } from "./lib/harness.mjs";
+import { APP_ROOT, launchBrowser, serveStatic, wanted, outDir, NETWORK_NOISE, decideOn } from "./lib/harness.mjs";
 
 const sandbox = { window: {} };
 vm.createContext(sandbox);
@@ -155,7 +155,7 @@ try {
       // or after the merge (one duty cut).
       const tilesNow = () => p.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => ({ name: k.querySelector(".vc-stat__label").textContent.replace(/\s+/g, " ").trim(), value: (k.querySelector(".kpi-main").textContent + (k.querySelector(".kpi-of")?.hidden === false ? k.querySelector(".kpi-of").textContent : "")).replace(/\s+/g, " ").trim() })));
       const firstTiles = await tilesNow();
-      await p.click('#decision [data-choice="merge"]');
+      await decideOn(p, "merge");
       const mergedTiles = await tilesNow();
       const c = await p.evaluate((l) => {
         const d = document.getElementById(`guide-${l}`);

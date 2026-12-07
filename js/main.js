@@ -41,7 +41,7 @@ async function boot() {
     langs: [...document.querySelectorAll(".lang-option")],
     announce: $("announce")
   };
-  const state = { index: 0, p: 0, playing: false, decision: null, raf: 0, lang: document.documentElement.dataset.lang === "de" ? "de" : "en" };
+  const state = { index: 0, p: 0, playing: false, decision: null, choice: null, raf: 0, lang: document.documentElement.dataset.lang === "de" ? "de" : "en" };
   let w = words(F, state.lang);
 
   // ---- drawing
@@ -49,7 +49,7 @@ async function boot() {
   function draw({ story = false } = {}) {
     drawKpis(F, w, state.index, state.decision);
     map.draw(state.index, state.p, w);
-    drawEvidence(F, w, state.index, state.p, state.decision);
+    drawEvidence(F, w, state.index, state.p, state.decision, state.choice);
     if (story) drawStory(F, w, state.index, state.decision, map.selected);
     ui.steps.forEach((b, i) => {
       b.li.classList.toggle("vc-step--current", i === state.index);
@@ -84,6 +84,13 @@ async function boot() {
     // The button to press draws the eye (vc-attention): at once where a step waits for the person, after
     // a few quiet seconds where Pause stopped the agent half-way, never while it works or once it is over.
     attend(!done && !state.playing && !ui.ask.hidden, state.p > 0 ? IDLE_MS : 0);
+    drawDecide();
+  }
+
+  /** The decision's one button takes the name of the option chosen above it; until then it says what it
+   *  does. The three options weigh the same: none is chosen for the person (A4c). */
+  function drawDecide() {
+    $("decide-label").textContent = t(state.lang, state.choice ? `decide.${state.choice}` : "decide.record");
   }
 
   let attention = 0;
@@ -133,6 +140,7 @@ async function boot() {
 
   function restart() {
     state.decision = null;
+    state.choice = null;
     map.select(null);
     goTo(0);
   }
@@ -166,6 +174,7 @@ async function boot() {
   function decide(choice) {
     if (state.index !== LAST || state.decision || !CHOICES.includes(choice)) return;
     state.decision = choice;
+    state.choice = choice;
     draw({ story: true });
     drawAsk();
     ui.announce.textContent = `${w.decided[choice].title}. ${w.decided[choice].text}`;
@@ -222,7 +231,18 @@ async function boot() {
   ui.play.addEventListener("click", togglePlay);
   $("restart").addEventListener("click", restart);
   ui.steps.forEach((b, i) => b.button.addEventListener("click", () => goTo(i)));
-  for (const btn of document.querySelectorAll("#decision [data-choice]")) btn.addEventListener("click", () => decide(btn.dataset.choice));
+  // The decision: a radio above chooses, the bar's one button records. Pressed with nothing chosen, it
+  // says so and takes the focus to the options.
+  $("evidence").addEventListener("change", (e) => {
+    if (!(e.target instanceof HTMLInputElement) || e.target.name !== "choice" || !CHOICES.includes(e.target.value)) return;
+    state.choice = e.target.value;
+    drawDecide();
+  });
+  $("decide").addEventListener("click", () => {
+    if (state.choice) { decide(state.choice); return; }
+    ui.announce.textContent = t(state.lang, "decide.first");
+    $("evidence").querySelector('input[name="choice"]')?.focus();
+  });
   for (const b of ui.langs) b.addEventListener("click", () => setLang(b.dataset.lang));
   document.addEventListener("keydown", (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;

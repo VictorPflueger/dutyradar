@@ -230,17 +230,23 @@ function twin(F, w) {
   </article>`;
 }
 
-function options(F, w, compact = false) {
+/** The options with their relief. At the decision (`choose`) they are the choice itself: a group of
+ *  radios of equal weight, none chosen until the person picks one, and the bar's one button records it. */
+function options(F, w, choose = false, choice = null) {
   const top = Math.max(F.merge, F.register);
-  return `<article class="ev ev-options" data-compact="${compact}">
-    <p class="ev-label">${esc(w.evidence.options)}</p>
-    <ol class="opts">${CHOICES.map((type) => {
-      const value = -F.option[type].net;
-      // Every amount opens its option: what happens, who acts and where the figure comes from (DR-06, A4).
-      const shown = `<button type="button" class="opt-value count" aria-haspopup="dialog" aria-controls="panel" data-open="derive:${type}">${value ? `<span class="opt-pre">${esc(w.kpi.stake.upTo)}</span> ` : ""}${esc(w.money(value))}</button>`;
-      const detail = compact ? "" : `<span class="opt-detail">${esc(w.evidence.option[type].detail)}</span>`;
-      return `<li class="opt" data-type="${type}"><span class="opt-name">${esc(w.evidence.option[type].name)}</span><span class="opt-bar" aria-hidden="true"><span class="opt-fill" data-p="${(value / top).toFixed(4)}"></span></span>${shown}${detail}</li>`;
-    }).join("")}</ol>
+  const rows = CHOICES.map((type) => {
+    const value = -F.option[type].net;
+    // Every amount opens its option: what happens, who acts and where the figure comes from (DR-06, A4).
+    const shown = `<button type="button" class="opt-value count" aria-haspopup="dialog" aria-controls="panel" data-open="derive:${type}">${value ? `<span class="opt-pre">${esc(w.kpi.stake.upTo)}</span> ` : ""}${esc(w.money(value))}</button>`;
+    const detail = choose ? "" : `<span class="opt-detail">${esc(w.evidence.option[type].detail)}</span>`;
+    const name = choose
+      ? `<label class="vc-radio opt-name"><input type="radio" name="choice" value="${type}"${type === choice ? " checked" : ""}><span>${esc(w.evidence.option[type].name)}</span></label>`
+      : `<span class="opt-name">${esc(w.evidence.option[type].name)}</span>`;
+    return `<li class="opt" data-type="${type}">${name}<span class="opt-bar" aria-hidden="true"><span class="opt-fill" data-p="${(value / top).toFixed(4)}"></span></span>${shown}${detail}</li>`;
+  }).join("");
+  return `<article class="ev ev-options" data-compact="${choose}">
+    <p class="ev-label" id="opts-label">${esc(w.evidence.options)}</p>
+    ${choose ? `<div class="opts-group" role="radiogroup" aria-labelledby="opts-label"><ol class="opts">${rows}</ol></div>` : `<ol class="opts">${rows}</ol>`}
     <p class="opt-checked">${partsHtml(w.evidence.checked(null))}</p>
   </article>`;
 }
@@ -263,7 +269,7 @@ function dossier(F, w, decision) {
 }
 
 /** The evidence for step `index` at progress p: what the agent read, found, priced or put in the dossier. */
-export function drawEvidence(F, w, index, p, decision) {
+export function drawEvidence(F, w, index, p, decision, choice = null) {
   const box = $("evidence");
   // While Play runs from one step to the next, the evidence of the next step comes in part of the way.
   let kind = "";
@@ -278,7 +284,7 @@ export function drawEvidence(F, w, index, p, decision) {
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.dataset.kind = kind.split("-")[0];
-  box.innerHTML = kind === "target" ? target(w) : kind === "duty" ? duty(F, w) : kind === "twin" ? twin(F, w) : kind.startsWith("options") ? options(F, w, kind === "options-compact") : kind ? dossier(F, w, decision) : "";
+  box.innerHTML = kind === "target" ? target(w) : kind === "duty" ? duty(F, w) : kind === "twin" ? twin(F, w) : kind.startsWith("options") ? options(F, w, kind === "options-compact", choice) : kind ? dossier(F, w, decision) : "";
   setBars(box);
 }
 

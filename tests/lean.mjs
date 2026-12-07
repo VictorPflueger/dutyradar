@@ -7,7 +7,7 @@
 //              lab stays in the history
 //   policy     the page's content security policy connects nowhere (connect-src 'none')
 //   controls   one screen: the header's buttons, the five steps, the ladder, Play and Back to the start,
-//              the decision's three buttons, and nothing else to press; a count that opens what it counts
+//              the decision's one button (its three options are radios), and nothing else to press; a count that opens what it counts
 //              (data-open with a figure in it, such as a key figure) is a figure, not a control
 //   docs       README.md at most 1,300 words, DEMO_SCRIPT.md at most 1,600 (it holds both languages)
 // Each rule is first tried on a planted example that must break it.
@@ -47,7 +47,7 @@ check(!lab.length, `no lab: no network, key or model code in the app${lab.length
 const html = read("index.html");
 check(connectNone(html), "policy: the page connects nowhere (connect-src 'none')");
 const buttons = buttonsOf(html);
-check(buttons <= LIMITS.buttons, `controls: ${buttons} buttons on the page outside the guides, at most ${LIMITS.buttons}: two guide buttons (one per language), theme, EN and DE, five steps, the ladder, Back to the start, Play, three decisions`);
+check(buttons <= LIMITS.buttons, `controls: ${buttons} buttons on the page outside the guides, at most ${LIMITS.buttons}: two guide buttons (one per language), theme, EN and DE, five steps, the ladder, Back to the start, Play, the decision`);
 const counts = outsideDialogs(html).filter(isCount);
 check(counts.length === 3 && counts.every(([, attrs]) => /\bdata-vc-kpi="/.test(attrs)), `controls: the ${counts.length} counts in the page itself are the key figures, each opening what it counts`);
 const readme = words(read("README.md"));

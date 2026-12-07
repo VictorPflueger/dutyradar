@@ -111,7 +111,7 @@ CI's Chromium then set German text a little wider than the Chrome the screenshot
 
 ### What the readers still found confusing
 
-These touch a euro amount, the target base or what a key figure counts, so they stay as 1.0.0 computes them until the owner decides:
+These touch a euro amount, the target base or what a key figure counts, so none changed without the owner; what the owner decided follows the list.
 
 - After Approve merge the relief at stake shows €1.51m → €0; after Keep both it stays at up to €1.51m, with the note "both kept, nothing saved". Both readers found this the wrong way round. The tile counts what no decision has taken yet; whether a kept cluster still counts as at stake changes what the key figure counts.
 - The production survey's 22,217 sites cap both options. The register lookup replaces the trade report whether or not a business also files B, so its base could be the trade survey's about 41,300 units. The German reader also counted 8 monthly items in § 2 ProdGewStatG, where the derivation reads 5 for B.
@@ -119,7 +119,16 @@ These touch a euro amount, the target base or what a key figure counts, so they 
 - A reporting duty sends information of its own accord, yet answering a survey when asked counts as one, and the replayed run files 31 of the 48 duties that name the Auskunftspflicht as information duties. If all 48 counted as reporting duties, the base would be up to 353 and a third of it 118.
 - All 4 evaluation duties, whose sentences say "dem Bundestag berichten", are filed for businesses, and the cluster "Trade regulation code and Security services" links 16 duties on company data alone (confidence 0.23). Both are the replayed run's readings, which the cluster panel says are partly wrong.
 - Step 2 names the Länder offices as the trade report's recipient; for wholesale § 15 HdlDlStatG names the Federal Statistical Office. Who receives a joint report would be for legal drafting.
-- Round 1 noted that a person can approve with four of five criteria open. The pull request proposes how the decision buttons could weigh the options; it waits for the owner.
+- Round 1 noted that a person can approve with four of five criteria open, and the bar gave Approve merge the primary style.
+
+### What the owner decided
+
+On 7 December 2026, after the cold read:
+
+- The decision weighs the options the same. At step 5 they are a group of Vici's hexagon radios with none chosen, and the bar holds one button, Record the decision, which takes the name of the option chosen. Pressed with nothing chosen, it says so and takes the focus to the options.
+- After Keep both the relief at stake reads €0, the old value struck through, noted "kept with a reason".
+- The figures stay as 1.0.0 computes them: the register lookup's base, the production report's items and the base of 320 are for a release 2.4.
+- Whether a partial cut counts toward the target stays open.
 
 ## Partner review
 

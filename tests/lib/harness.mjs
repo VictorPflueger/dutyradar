@@ -112,3 +112,13 @@ export const closeGuide = async (page) => {
     await page.waitForTimeout(150);
   }
 };
+
+/** Takes the decision as a person does at the last step: chooses the option above the bar, then presses
+ *  the bar's one button, which records it (A4c). */
+export const decideOn = async (page, choice) => {
+  await chooseOption(page, choice);
+  await page.click("#decide");
+};
+/** Chooses an option at the decision by its label, as a pointer does: Vici's hexagon radio clips its
+ *  input to the ring, so the label takes the click. */
+export const chooseOption = (page, choice) => page.click(`#evidence .opt[data-type="${choice}"] label.vc-radio`);
