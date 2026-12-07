@@ -107,6 +107,8 @@ Both readers matched every question in both languages and read the 203 as candid
 - The register's actors name the Bundestag and the Bundesrat, which pass the change in law.
 - The ladder's English line on ordinances says an act "authorises" one. Vici's writing check now reads every note, rule and type on the ladder, which it missed before.
 
+CI's Chromium then set German text a little wider than the Chrome the screenshots came from. At 1920 × 1080 step 3's funnel and the line on the Auskunftspflicht each took one more line, and at 1280 × 720 one line of the German talk track did. From 1700 px the funnel is a size smaller, the German line says the radar counts the Auskunftspflicht "als Berichtspflicht", and the talk track says „Eine Überschneidung wird geprüft: Vier von fünf Kriterien sind offen.“ No fact or figure changed.
+
 ### What the readers still found confusing
 
 These touch a euro amount, the target base or what a key figure counts, so they stay as 1.0.0 computes them until the owner decides:

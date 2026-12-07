@@ -496,6 +496,8 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .story { gap: 22px; padding: 26px 30px 28px; }
   .story-title { font-size: 2rem; }
   .story-text { font-size: 1.25rem; }
+  /* Step 3's funnel fills two lines; CI's Chromium sets German a little wider, so it keeps a size of room. */
+  .story-text:has(.chain-sep) { font-size: 1.125rem; max-width: none; }
   .agent blockquote { font-size: 1.15rem; }
   .law-text { font-size: 1.25rem; }
 }

@@ -490,7 +490,7 @@ export function words(F, lang) {
     gloss: de ? null : "In English: businesses must answer these surveys.",
     // Where a statute says "Auskunftspflicht", why the radar counts it as a reporting duty (R1, Statistik).
     auskunft: de
-      ? parts`Die statistische ${q("Auskunftspflicht")} (§ 15 BStatG) zählt das Radar wie Bund und Länder zu den Berichtspflichten.`
+      ? parts`Die statistische ${q("Auskunftspflicht")} (§ 15 BStatG) zählt das Radar wie Bund und Länder als Berichtspflicht.`
       : parts`Like the federal and state governments, the radar counts the statistical ${q("Auskunftspflicht")} (§ 15 BStatG) as a reporting duty.`,
     official: de ? "Konsolidierte Fassung von gesetze-im-internet.de, nicht amtlich." : "Consolidated text from gesetze-im-internet.de, not the official version.",
     newTab: de ? "öffnet in einem neuen Tab" : "opens in a new tab",

@@ -30,7 +30,7 @@ To close: "47 more clusters are waiting. The agent finds them, people decide."
 |---|---|---|
 | 1 Ziel | Auf die drei Kennzahlen zeigen. | „Ein Drittel weniger Berichtspflichten. Es geht um bis zu 1,51 Mio. € im Jahr.“ |
 | 2 Erfassung | Weiter drücken, dann „745 Pflichten“ öffnen. | „Jede Zahl öffnet, was sie zählt: hier jede Pflicht mit ihrem Satz.“ |
-| 3 Abgleich | „Vergleich und Prüfung“ öffnen. | „Eine Überschneidung löst eine Prüfung aus: Von fünf Kriterien sind vier offen.“ |
+| 3 Abgleich | „Vergleich und Prüfung“ öffnen. | „Eine Überschneidung wird geprüft: Vier von fünf Kriterien sind offen.“ |
 | 4 Bepreisung | Den Betrag beim Zusammenlegen drücken. | „Was passiert, wer handelt, und woher kommt der Betrag? Angenommen: Alle 22.217 melden doppelt.“ |
 | 5 Entscheidung | Zusammenlegen freigeben klicken. | „Nur ein Mensch gibt frei. Gestrichene Berichtspflichten: 1 von 107.“ |
 
