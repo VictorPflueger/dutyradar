@@ -200,10 +200,11 @@ async function boot() {
 
   // ---- what a count counts, beside the story
 
+  let still = false; // after a list closes, the focus and pointer it hands back mark nothing until the user moves or types
   const panel = createPanel({
     F,
     getState: () => ({ lang: state.lang, index: state.index, w, decision: state.index === LAST ? state.decision : null }),
-    onMark: (kind) => map.mark(kind ? lawsOf(F, kind) : []),
+    onMark: (kind) => { still = !kind; map.mark(kind ? lawsOf(F, kind) : []); },
     onSelect: (id) => { map.select(id); drawStory(F, w, state.index, state.decision, id); },
     onGo: (index) => goTo(index)
   });
@@ -211,15 +212,14 @@ async function boot() {
   document.addEventListener("click", (e) => {
     const el = e.target instanceof Element ? e.target.closest("[data-open]") : null;
     if (!el || document.querySelector("dialog.vc-guide[open]")) return;
-    e.preventDefault();
-    stopReplay();
-    panel.open(el.dataset.open, el);
+    e.preventDefault(); stopReplay(); panel.open(el.dataset.open, el);
   });
   const preview = (e, on) => {
     const el = e.target instanceof Element ? e.target.closest("button.count[data-open], button.kpi[data-open]") : null;
-    if (el && !panel.isOpen()) map.mark(on ? lawsOf(F, el.dataset.open) : []);
+    if (el && !panel.isOpen() && !(on && still)) map.mark(on ? lawsOf(F, el.dataset.open) : []);
   };
   for (const [type, on] of [["pointerover", true], ["focusin", true], ["pointerout", false], ["focusout", false]]) document.addEventListener(type, (e) => preview(e, on));
+  for (const t of ["pointermove", "keydown"]) document.addEventListener(t, () => { still = false; }, true);
 
   // ---- wiring
 
@@ -255,7 +255,7 @@ async function boot() {
     else if (e.key === "ArrowRight") { e.preventDefault(); goTo(state.index + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(state.index - 1); }
     else if (e.key === "Home") { e.preventDefault(); restart(); }
-    else if (/^[1-5]$/.test(e.key) && !onControl) { e.preventDefault(); goTo(Number(e.key) - 1); } // not on a control (WCAG 2.1.4)
+    else if (/^[1-5]$/.test(e.key) && (!onControl || target.closest("#steps"))) { e.preventDefault(); goTo(Number(e.key) - 1); } // not on a control (WCAG 2.1.4)
   });
   // The guide that opens on start hands focus to the step's next move when Start closes it. Opened from
   // the band's button, it closes back onto that button, as Vici returns it.

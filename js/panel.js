@@ -210,11 +210,11 @@ export function createPanel({ F, getState, onMark, onSelect, onGo }) {
   dlg.addEventListener("close", () => {
     for (const id of ["story", "turn"]) $(id).inert = false;
     current = null;
-    onMark(null);
     const back = opener;
     opener = null;
     if (back && document.contains(back) && back.getClientRects().length) back.focus({ preventScroll: true });
     else $("story").focus({ preventScroll: true });
+    onMark(null);
   });
   $("panel-close").addEventListener("click", close);
   dlg.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } });

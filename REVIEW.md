@@ -132,6 +132,32 @@ On 7 December 2026, after the cold read:
 
 ## Partner review
 
+Of 3.0.0, the rebuild on Vici 2.0, in December 2026, round 4 of 4 (the rounds are in history/REVIEW-2.0.md). As Vici's prototype brief describes it: at 1280 × 720, cold, walking the talk track as written, in English and German.
+
+Verdict: ready
+
+One Thing: An AI agent reads 31 real German laws and finds 203 of 745 duties whose items overlap; for one cluster, merging the trade and production reports saves businesses up to €1.51m a year, and the cut counts only after a person approves it (Reporting duties cut 0 → 1 of 107).
+
+Keeps its promise: yes. Every step of the talk track works as the guide says in both languages, each figure's evidence is one click away, and what is simulated or assumed says so.
+
+### Cut list
+
+- None. Every step moves the story.
+
+### Fix list
+
+- None. The three earlier rounds' fixes are in history/REVIEW-2.0.md.
+
+### Keep list
+
+- The byline, in the foot at every size.
+- The talk track, five steps of a minute each, matching the page in English and German.
+- The three key figures top right: Overlaps 203 of 745; Relief at stake up to €1.51m; Reporting duties cut 0 → 1 of 107.
+- The derivation of the €1.51m, Compare and check with its five criteria, the dossier's "To check" note, and "Nothing is sent."
+- The bar's one button that names where it leads, and the hint when the decision is recorded with nothing chosen.
+
+## Partner review of 2.2.0
+
 Of 2.2.0, on 27 November 2026. As Vici's prototype brief describes it: at 1280 × 720, cold, as someone who has to present it tomorrow.
 
 Verdict: ready

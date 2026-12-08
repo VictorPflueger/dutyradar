@@ -298,8 +298,8 @@ try {
       const quotes = Object.values(D.compare).flatMap((x) => [...x.who, ...x.what, ...x.when, ...x.whom, x.duty]);
       const wrong = c.quotes.filter((q) => { const d = quotes.find((x) => x.id === q.id); return !d || q.text !== d.text; });
       check(c.quotes.length >= 8 && !wrong.length, `compare: ${NAME[lang]}: ${c.quotes.length} quotes, each the law's text as data/story.js holds it${wrong.length ? `; off: ${wrong.map((q) => q.id).join(", ")}` : ""}`);
-      const say = lang === "de" ? /angenommen, nicht belegt/ : /assumed, not shown/;
-      check(say.test(c.verdict), `compare: ${NAME[lang]}: says plainly that the same businesses are assumed, not shown ("${c.verdict.slice(0, 90)}…")`);
+      const say = lang === "de" ? /angenommen, nicht belegt/ : /assumed, not proven/;
+      check(say.test(c.verdict), `compare: ${NAME[lang]}: says plainly that the same businesses are assumed, not proven ("${c.verdict.slice(0, 90)}…")`);
       await page.screenshot({ path: path.join(out, `compare-${lang}.png`) });
       errorsSeen.push(...errors);
       await ctx.close();
@@ -455,7 +455,7 @@ try {
       await openFrom(page, "#compare-open");
       const cmp = await page.evaluate(() => ({ law: [...document.querySelectorAll("#panel .quote-text")].map((q) => q.textContent).join(" "), line: (document.querySelector('#panel tr[data-row="auskunft"]')?.textContent || "").replace(/­/g, "").replace(/\s+/g, " ").trim() }));
       const why = lang === "de" ? /Bund und Länder/ : /federal and state/;
-      check(/Auskunftspflicht/.test(s3.law) && bare(s3.gloss).includes(want) && /Auskunftspflicht/.test(cmp.law) && bare(cmp.line) === want && why.test(want) && /§ 15 BStatG/.test(want), `auskunft: ${NAME[lang]}: where the law text says "Auskunftspflicht", at step 3 and in the comparison, one line says why the radar counts it as a reporting duty ("${want}")`);
+      check(/Auskunftspflicht/.test(s3.law) && bare(s3.gloss).includes(want) && /Auskunftspflicht/.test(cmp.law) && bare(cmp.line) === want && why.test(want) && /§ 15 (of the Federal Statistics Act|Bundesstatistikgesetz)/.test(want), `auskunft: ${NAME[lang]}: where the law text says "Auskunftspflicht", at step 3 and in the comparison, one line says why the radar counts it as a reporting duty ("${want}")`);
       await closePanel(page);
       errorsSeen.push(...errors);
       await ctx.close();
@@ -543,7 +543,7 @@ try {
       const { page, ctx, errors } = await open(lang);
       await atStep(page, 3);
       const o = await page.evaluate(() => [...document.querySelectorAll("#evidence .opt")].map((li) => ({ type: li.dataset.type, detail: (li.querySelector(".opt-detail")?.textContent || "").replace(/\s+/g, " ").trim(), opens: li.querySelector("button[data-open]")?.dataset.open })));
-      const WHO = { merge: lang === "de" ? [/HdlDlStatG/, /Wirtschaftsministerium/, /Bundestag/, /Bundesrat/, /statistische Ämter/] : [/HdlDlStatG/, /economy ministry/, /Bundestag/, /Bundesrat/, /statistical offices/], register_retrieval: lang === "de" ? [/Statistikregister/, /Statistisches Bundesamt/, /Finanzämter/, /Arbeitsagentur/] : [/statistics register/, /statistical office/, /tax offices/, /employment agency/], keep: lang === "de" ? [/Fachressort/] : [/department/] };
+      const WHO = { merge: lang === "de" ? [/Handels- und Dienstleistungsstatistikgesetz/, /Wirtschaftsministerium/, /Bundestag/, /Bundesrat/, /statistische Ämter/] : [/Trade and Services Statistics Act/, /economy ministry/, /Bundestag/, /Bundesrat/, /statistical offices/], register_retrieval: lang === "de" ? [/Statistikregister/, /Statistisches Bundesamt/, /Finanzämter/, /Arbeitsagentur/] : [/statistics register/, /statistical office/, /tax offices/, /employment agency/], keep: lang === "de" ? [/Fachressort/] : [/department/] };
       const bad = o.filter((x) => !WHO[x.type]?.every((re) => re.test(x.detail)) || x.opens !== `derive:${x.type}`);
       check(o.length === 3 && !bad.length, `options: ${NAME[lang]}: each option names its rulebook or register and who acts, at its bar, and its amount opens it, keeping both included (${o.map((x) => `${x.type}: ${x.detail}`).join(" | ")})${bad.length ? `; off: ${bad.map((x) => x.type).join(", ")}` : ""}`);
       const info = {};
@@ -563,7 +563,7 @@ try {
         return !i || !i.first || i.happens.length < 40 || i.example !== H.example || i.duties.length !== 2 || !i.duties.every((d) => /§ \d+/.test(d)) || !i.heads.includes(want.basisLabel) || !i.heads.includes(H.actors) || i.open.length < 20
           || (type === "keep" ? i.price : i.price !== norm(x.derive(type).priceTitle));
       }).map(([type]) => type);
-      const notes = info.merge?.check.includes(lang === "de" ? "§ 9 Abs. 1 ProdGewStatG" : "§ 9 (1) ProdGewStatG") && info.register_retrieval?.check.includes(lang === "de" ? "Statistikregister" : "statistics register") && ["r-register", "r-take", "r-monthly"].every((id) => info.register_retrieval.quotes.includes(id)) && info.keep?.quotes.includes("a-purpose");
+      const notes = (lang === "de" ? /§ 9 Abs\. 1 (des Gesetzes über die Statistik im Produzierenden Gewerbe \()?ProdGewStatG/ : /§ 9 \(1\) (of the Production Statistics Act \()?ProdGewStatG/).test(info.merge?.check || "") && info.register_retrieval?.check.includes(lang === "de" ? "Statistikregister" : "statistics register") && ["r-register", "r-take", "r-monthly"].every((id) => info.register_retrieval.quotes.includes(id)) && info.keep?.quotes.includes("a-purpose");
       check(!off.length && notes, `options: ${NAME[lang]}: each option's panel begins with what happens, an example marked as one, the two duties with their sections, the rulebook or register, who acts and what is assumed or open; then where the figure comes from; the merge's draft and the register's name carry a note to check${off.length ? `; off: ${off.join(", ")}` : ""}${notes ? "" : "; a note or quote is missing"}`);
       // The same notes at the list of options and in the dossier.
       await openFrom(page, '#story-text button.count[data-open="options"]');

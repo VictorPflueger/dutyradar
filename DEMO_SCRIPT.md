@@ -9,7 +9,7 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 3. Close the guide with Start. Start again, the round arrow in the band, clears a decision.
 4. Wherever the page waits, the bar under the exhibits says “Your turn” and holds the one button, which names where it leads, such as “Next: Reading”. It goes there at once; on Reading and Matching the map replays the step before and stops. Nothing moves on by itself. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
 5. Every count is a button. It opens what it counts beside the story and marks its laws on the map; Esc closes it. What each number counts, over the law map, opens the ladder from law to decision.
-6. Keys: 1 to 5 for the steps (unless a button has the focus), the arrows, Space for the button in the bar, Home for the start, Esc to close a list.
+6. Keys: 1 to 5 for the steps (unless a button outside the steps has the focus), the arrows, Space for the button in the bar, Home for the start, Esc to close a list.
 7. Once loaded the page needs no network: it talks to no server.
 
 ## Talk track
