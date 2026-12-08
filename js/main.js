@@ -90,6 +90,7 @@ async function boot() {
    *  does. The three options weigh the same: none is chosen for the person (A4c). */
   function drawDecide() {
     $("decide-label").textContent = t(state.lang, state.choice ? `decide.${state.choice}` : "decide.record");
+    if ($("decision-ask").dataset.state && (state.choice || state.index !== LAST)) { delete $("decision-ask").dataset.state; $("decision-ask").querySelector("[data-i18n]:not(strong)").textContent = t(state.lang, "decide.ask"); }
   }
 
   function attend(on) {
@@ -112,6 +113,7 @@ async function boot() {
 
   function goTo(index, { quiet = false, replay = false } = {}) {
     const had = document.activeElement === ui.play ? "next" : document.activeElement === ui.back ? "back" : null;
+    const hadInMain = Boolean(document.activeElement?.closest?.("main"));
     stopReplay();
     panel.close();
     state.index = Math.max(0, Math.min(LAST, index));
@@ -120,7 +122,7 @@ async function boot() {
     // The bar's Next goes at the decision; the focus moves to the story rather than to a decision button, so
     // a repeated Enter can't approve an option by accident.
     // Back keeps the focus until it goes at the first step, where Next takes it.
-    if (had && ui.ask.hidden) $("story").focus({ preventScroll: true });
+    if ((had && ui.ask.hidden) || (hadInMain && !document.activeElement?.closest?.("main"))) $("story").focus({ preventScroll: true });
     else if (had === "back" && ui.back.hidden) ui.play.focus({ preventScroll: true });
     if (!quiet) announce();
     address({ step: STEP_IDS[state.index] });
@@ -235,6 +237,8 @@ async function boot() {
   $("decide").addEventListener("click", () => {
     if (state.choice) { decide(state.choice); return; }
     ui.announce.textContent = t(state.lang, "decide.first");
+    $("decision-ask").querySelector("[data-i18n]:not(strong)").textContent = t(state.lang, "decide.first");
+    $("decision-ask").dataset.state = "first";
     $("evidence").querySelector('input[name="choice"]')?.focus();
   });
   for (const b of ui.langs) b.addEventListener("click", () => setLang(b.dataset.lang));
@@ -251,7 +255,7 @@ async function boot() {
     else if (e.key === "ArrowRight") { e.preventDefault(); goTo(state.index + 1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(state.index - 1); }
     else if (e.key === "Home") { e.preventDefault(); restart(); }
-    else if (/^[1-5]$/.test(e.key)) { e.preventDefault(); goTo(Number(e.key) - 1); }
+    else if (/^[1-5]$/.test(e.key) && !onControl) { e.preventDefault(); goTo(Number(e.key) - 1); } // not on a control (WCAG 2.1.4)
   });
   // The guide that opens on start hands focus to the step's next move when Start closes it. Opened from
   // the band's button, it closes back onto that button, as Vici returns it.
@@ -259,9 +263,8 @@ async function boot() {
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-vc-guide-open]")) guideFromButton = true; }, true);
   document.addEventListener("vc:guideclose", (e) => {
     if (!e.target?.id?.startsWith("guide-")) return;
-    const fromButton = guideFromButton;
+    if (!guideFromButton) setTimeout(() => (ui.ask.hidden ? $("story") : ui.play).focus(), 0);
     guideFromButton = false;
-    if (!fromButton && e.detail?.returnValue === "done") setTimeout(() => (ui.ask.hidden ? $("story") : ui.play).focus(), 0);
   });
 
   // Below 1000 px the bar is fixed to the bottom of the window, and the page keeps room for it.
@@ -281,9 +284,7 @@ async function boot() {
 
 function hideBoot() {
   const el = document.getElementById("boot");
-  if (!el) return;
-  el.dataset.state = "done";
-  setTimeout(() => el.remove(), 400);
+  if (el) { el.dataset.state = "done"; setTimeout(() => el.remove(), 400); }
 }
 
 function failBoot(err) {
@@ -291,8 +292,7 @@ function failBoot(err) {
   const el = document.getElementById("boot");
   if (!el) return;
   el.dataset.state = "failed";
-  const status = document.getElementById("boot-status");
+  const [status, detail] = ["boot-status", "boot-detail"].map((id) => document.getElementById(id));
   if (status) status.textContent = document.documentElement.dataset.lang === "de" ? "Pflichten-Radar konnte nicht starten." : "Duty Radar could not start.";
-  const detail = document.getElementById("boot-detail");
-  if (detail) { detail.textContent = String(err?.message || err); detail.hidden = false; }
+  if (detail) Object.assign(detail, { textContent: String(err?.message || err), hidden: false });
 }

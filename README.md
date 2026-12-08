@@ -23,7 +23,7 @@ The federal and state governments agreed on 4 December 2025 to cut reporting and
 - The terms: a chain over the law map, 31 laws (19 acts, 12 ordinances) › 778 sections › 4,904 sentences › 745 duties › 6 duty types, each count opening its rung on the ladder, which tabulates the six duty types. "Reporting duty" (Berichtspflicht) is the type the target cuts.
 - The target: step 1 quotes both official targets with their sources: 320 reporting duties, so a third is 107.
 - Overlaps, not cuts: the first key figure reads Overlaps, 203 of 745, "to check, not to cut". Step 3's funnel: 745 duties › 203 with overlapping items (48 clusters) › 100 share more than master data (32 clusters) › 2 priced (1 cluster) › cut only after approval. The clusters' list states the five rules.
-- Compare and check: five criteria before a cut, each shown, assumed or open.
+- Compare and check: five criteria before a cut, each proven, assumed or open.
 - The options: each names its rulebook or register (the statistics register) and who would act; at the decision the three weigh the same.
 - The steps: Target · Reading · Matching · Pricing · Decision.
 

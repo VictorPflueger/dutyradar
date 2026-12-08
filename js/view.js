@@ -98,6 +98,7 @@ export function drawKpis(F, w, index, decision) {
   tile("kpi-twice", w.kpi.twice.label, w.n(k.twice.value), w.kpi.twice.note, { of: `${w.kpi.twice.of} ${w.n(k.twice.of)}` });
   // "Up to" while the relief rests on the assumed overlap (DR-06).
   tile("kpi-stake", w.kpi.stake.label, w.money(k.stake.value), w.kpi.stake[k.stake.note], { was: k.stake.was === null ? null : w.money(k.stake.was), pre: k.stake.upTo ? w.kpi.stake.upTo : null });
+  $("kpi-stake").toggleAttribute("data-tone-done", Boolean(k.stake.done));
   tile("kpi-cut", w.kpi.cut.label, w.n(k.cut.value), w.kpi.cut.note, { of: `${w.kpi.cut.of} ${w.n(k.cut.of)}`, was: k.cut.was === null ? null : w.n(k.cut.was) });
 }
 
@@ -115,7 +116,7 @@ export function createLawMap(F) {
   const head = '<p class="lawmap-head" aria-hidden="true"><span class="h-law"></span><span class="h-duties"></span><span class="h-twice"></span></p>';
   box.innerHTML = COLUMNS.map((col) => `<div class="lawmap-col">${head}${col.map((fid) => `
     <section class="topic" data-topic="${esc(fid)}" aria-labelledby="topic-${esc(fid)}">
-      <h3 class="topic-name" id="topic-${esc(fid)}"></h3>
+      <h2 class="topic-name" id="topic-${esc(fid)}"></h2>
       <ol class="laws">${families.get(fid).norms.map((id) => `<li><button type="button" class="law" data-id="${esc(id)}" aria-haspopup="dialog" aria-controls="panel" data-open="law:${esc(id)}" data-state="unread" data-dim="false" data-pick="" data-hl="false" data-selected="false"><span class="law-name"></span><span class="law-abbr">${esc(byId.get(id).abbr)}</span><span class="law-duties"><span class="law-bar" aria-hidden="true"><span class="law-fill" data-p="${(byId.get(id).duties / max).toFixed(4)}"></span></span><span class="law-n"></span><span class="vc-visually-hidden law-unit"></span></span><span class="law-twice"><span class="law-k"></span><span class="vc-visually-hidden law-unit2"></span></span><span class="law-pair" aria-hidden="true"></span></button></li>`).join("")}</ol>
     </section>`).join("")}</div>`).join("");
   setBars(box);
@@ -324,7 +325,7 @@ export function drawStory(F, w, index, decision, selected) {
   setText($("stage-cap"), w.screen.stage(index));
   setText($("story-cap"), done ? w.screen.decided : s.caption);
   setText($("story-source"), w.screen.storySource(index));
-  // The two panels say once, at the first step, how they relate (Vici, Two panels say what they are).
+  // The relation sentence over the story stands on every step: Vici asks for it on every screen with two panels.
   setParts($("story-text"), s.text);
   setParts($("agent-text"), s.agent);
   const norm = selected ? F.D.norms.find((n) => n.id === selected) : null;

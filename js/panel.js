@@ -173,7 +173,7 @@ export function createPanel({ F, getState, onMark, onSelect, onGo }) {
         title = x.title.law(inv.laws.find((l) => l.id === arg), norm.clustered);
         title = [title[0], [...title[1], ` · ${w.relation(norm, index)}`]];
         await drawDuties(body, inv, x, lang, { law: arg });
-      } else if (k === "duties") { title = x.title.duties; await drawDuties(body, inv, x, lang, { pressed: [arg && `type:${arg}`, arg2 && `addressee:${arg2}`].filter(Boolean) }); }
+      } else if (k === "duties") { title = x.title.duties; await drawDuties(body, inv, x, lang, { pressed: [arg && `type:${arg}`, arg2 && `addressee:${arg2}`].filter(Boolean) }); if (arg === "MELDEPFLICHT" && !arg2) body.insertAdjacentHTML("afterbegin", `<p class="panel-check" data-cut="${decision || ""}">${esc(x.lists.cut(decision))}</p>`); }
       else if (k === "flagged") { title = x.title.flagged; await drawDuties(body, inv, x, lang, { flagged: true }); }
       else if (k === "discarded") { title = x.title.discarded; await drawDiscarded(body, inv, x, lang); }
       else if (k === "clusters") { title = x.title.clusters; await drawClusters(body, inv, x, lang, { pressed: arg === "core" ? "shared:core" : null }); }
@@ -194,6 +194,7 @@ export function createPanel({ F, getState, onMark, onSelect, onGo }) {
     current = kind;
     place();
     if (!wasOpen) dlg.show();
+    for (const id of ["story", "turn"]) $(id).inert = true; // the focus never lands under the panel (WCAG 2.4.11)
     const settled = Promise.all(dlg.getAnimations().map((a) => a.finished.catch(() => null)));
     onMark(kind);
     if (kind.startsWith("law:")) onSelect(kind.slice(4));
@@ -207,6 +208,7 @@ export function createPanel({ F, getState, onMark, onSelect, onGo }) {
     dlg.close();
   }
   dlg.addEventListener("close", () => {
+    for (const id of ["story", "turn"]) $(id).inert = false;
     current = null;
     onMark(null);
     const back = opener;

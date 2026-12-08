@@ -48,7 +48,7 @@ Zum Schluss: „47 weitere Bündel warten. Der Agent findet sie, Menschen entsch
 
 **Which duty types does the radar count?** Six, after PflichtenLichten: reporting, information, proof, documentation, control and evaluation duties. The ladder's table counts each at businesses and the administration. The target counts reporting duties, a third of 320, and documentation duties, half of 94; the radar counts the administration's 43 reporting duties in and leaves out information given on request.
 
-**Do the same businesses really file both reports?** That is assumed, not shown. The trade report asks businesses in trade and services; the production report asks producing sites, monthly those with 50 or more persons. Public counts cap the businesses in both at 22,217; the relief assumes all of them, so it reads “up to”. “Compare” shows the law's text.
+**Do the same businesses really file both reports?** That is assumed, not proven. The trade report asks businesses in trade and services; the production report asks producing sites, monthly those with 50 or more persons. Public counts cap the businesses in both at 22,217; the relief assumes all of them, so it reads “up to”. “Compare” shows the law's text.
 
 **Where do the 10 minutes come from, and why 12 after merging?** From the Destatis guide on compliance cost, Annex 4: five simple standard activities, 3 + 2 + 3 + 1 + 1 minutes. A merged report takes longer by the share of items the second report adds, one item of five: 10 + 10 × 1/5 = 12.
 

@@ -128,6 +128,7 @@ export function explain(F, lang) {
     to: (r) => recipientName(r, lang),
     item: (id) => itemName(id, lang),
     loading: de ? "Die Liste lädt…" : "Loading the list…",
+    cut: (d) => (d === "keep" ? (de ? "Beide behalten: Keine dieser Pflichten ist gestrichen." : "Both kept: none of these duties is cut.") : d ? (de ? "Ihre Freigabe streicht 1 davon: eine der beiden Monatsmeldungen des bepreisten Bündels (A und B), wie das Dossier festhält." : "Your approval cuts 1 of these: one of the two monthly reports of the priced cluster (A and B), as the dossier records.") : (de ? "Gestrichen ist noch keine: Erst eine Freigabe streicht eine. Das Ziel sind 107 der 320." : "None of these is cut yet: only an approval cuts one. The target is 107 of the 320.")),
     failed: de ? "Die Liste ließ sich nicht laden. Laden Sie die Seite neu." : "The list didn't load. Reload the page.",
     more: (x) => (de ? `${n(x)} weitere anzeigen` : `Show ${n(x)} more`)
   };
@@ -184,7 +185,7 @@ export function explain(F, lang) {
   const onlyB = B.items.filter((i) => !c.shared.some((x) => x.id === i.id)).map((i) => itemName(i.id, lang));
   const row = (id, label, cells, wide = false) => ({ id, label, cells, wide });
   const cal = D.calibration;
-  const STATUS = { shown: de ? "belegt" : "shown", assumed: de ? "angenommen" : "assumed", open: de ? "offen" : "open" };
+  const STATUS = { shown: de ? "belegt" : "proven", assumed: de ? "angenommen" : "assumed", open: de ? "offen" : "open" };
   const CRITERIA = {
     units: [de ? "Dieselben Betriebe" : "The same businesses", de ? `Höchstens ${n(cal.cap)} nach amtlichen Zählungen; dass alle beide Meldungen abgeben, ist angenommen.` : `At most ${n(cal.cap)} by public counts; that all of them file both is assumed.`],
     unit: [de ? "Dieselbe Erhebungseinheit" : "The same survey unit", de ? "A fragt rechtliche Einheiten (§ 3 Abs. 1 HdlDlStatG), B Betriebe (§ 2 ProdGewStatG)." : "A asks legal units (§ 3 (1) HdlDlStatG), B sites (§ 2 ProdGewStatG)."],
@@ -201,7 +202,7 @@ export function explain(F, lang) {
     rows: [
       row("law", de ? "Was der Gesetzestext zeigt" : "What the law text shows", [{ text: de
         ? `Dieselben Unternehmen sind angenommen, nicht belegt. A fragt Unternehmen in Handel und Dienstleistungen über Größenschwellen, B produzierende Betriebe ab 50 tätigen Personen. Beide treffen dasselbe Unternehmen nur, wo ein Handels- oder Dienstleistungsunternehmen einen solchen Betrieb hat. Wie viele das sind, sagt das Gesetz nicht; amtliche Zählungen begrenzen sie auf ${n(cal.cap)}.`
-        : `The same businesses are assumed, not shown. A asks businesses in trade and services above size thresholds, B asks producing sites with 50 or more persons. Both reach the same business only where a trade or services business runs such a site. The law doesn't say how many do; public counts cap them at ${n(cal.cap)}.` }], true),
+        : `The same businesses are assumed, not proven. A asks businesses in trade and services above size thresholds, B asks producing sites with 50 or more persons. Both reach the same business only where a trade or services business runs such a site. The law doesn't say how many do; public counts cap them at ${n(cal.cap)}.` }], true),
       row("agent", de ? "Lesart des Agenten" : "The agent's reading", [{ text: de
         ? `Für beide dieselben Adressaten und dieselbe Grundgesamtheit: Unternehmen in den Stichproben der Unternehmensstatistiken, bis zu ${n(c.population.units)}. ${n(shared.length)} von ${n(B.items.length)} Angaben gemeinsam: ${shared.join(", ")}; ${onlyB.join(", ")} nur in B. Sicherheit ${num(c.confidence, lang, 2)}.`
         : `The same addressees and the same population for both: businesses in the samples of the business statistics, up to ${n(c.population.units)}. ${n(shared.length)} of ${n(B.items.length)} items shared: ${shared.join(", ").toLowerCase()}; ${onlyB.join(", ").toLowerCase()} only in B. Confidence ${num(c.confidence, lang, 2)}.` }], true),

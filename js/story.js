@@ -451,7 +451,7 @@ export function words(F, lang) {
     const k = criteria(decision).length;
     return de
       ? parts`Vor einer Streichung: ${c1(`${n(k)} Prüfkriterien`, "compare")}, davon ${t.shown ? n(t.shown) : "keines"} belegt, ${n(t.assumed)} angenommen, ${n(t.open)} offen.`
-      : parts`Before a cut: ${c1(`${n(k)} criteria`, "compare")}, ${t.shown ? n(t.shown) : "none"} shown, ${n(t.assumed)} assumed, ${n(t.open)} open.`;
+      : parts`Before a cut: ${c1(`${n(k)} criteria`, "compare")}, ${t.shown ? n(t.shown) : "none"} proven, ${n(t.assumed)} assumed, ${n(t.open)} open.`;
   };
   const evidence = {
     target: {
@@ -483,8 +483,8 @@ export function words(F, lang) {
     lawCount: (x, k) => (de ? `${n(x)} Pflichten, ${n(k)} in Bündeln` : `${n(x)} duties, ${n(k)} in clusters`),
     // The map's encodings in words (DR-02): the unit, the bar, the second column and each state.
     legend: {
-      unit: de ? "Pflichten: in jeder Vorschrift gefunden" : "Duties: found in each law",
-      bar: de ? `Balken: gemessen an der größten Vorschrift (${n(Math.max(...F.D.norms.map((x) => x.duties)))})` : `bar: duties against the largest law (${n(Math.max(...F.D.norms.map((x) => x.duties)))})`,
+      unit: de ? "Pflichten: je Vorschrift" : "Duties: per law",
+      bar: de ? `Balken: gegen die größte (${n(Math.max(...F.D.norms.map((x) => x.duties)))})` : `bar: against the largest law (${n(Math.max(...F.D.norms.map((x) => x.duties)))})`,
       twice: de ? "in Bündeln: Pflichten in einem Bündel" : "in clusters: duties in a cluster",
       unread: de ? "gestrichelt: noch nicht gelesen" : "dashed: not read yet",
       reading: de ? "grau: wird gelesen" : "grey: being read",

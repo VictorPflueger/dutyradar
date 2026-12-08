@@ -49,6 +49,8 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .kpi.vc-stat:focus-visible { outline: 2px solid var(--vc-focus); outline-offset: 2px; }
 .kpi .vc-stat__value, .kpi .vc-stat__note { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .kpi-pre[hidden], .kpi-of[hidden] { display: none; }
+.kpi[data-tone-done] .vc-stat__value, .kpi[data-tone-done] .vc-stat__note { color: var(--vc-success-text); }
+.kpi[data-tone-done] .vc-stat__note::before { content: "✓ "; }
 
 /* ---------------------------------------------------------------- the two exhibits */
 
@@ -58,6 +60,14 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 @media (min-width: 1200px) and (min-height: 600px) {
   .vc-screen__body { align-items: stretch; overflow: hidden; padding-block: 0; }
   .vc-screen__body > .vc-exhibit { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-block: var(--vc-space-3) var(--vc-space-2); }
+  /* A shadow at the foot of an exhibit while more of it lies below (the legend, a source line), gone at its
+     end: a cover that scrolls with the content hides it. CSS only. */
+  .vc-screen__body > .vc-exhibit {
+    background:
+      linear-gradient(transparent, var(--vc-bg) 60%) 0 100% / 100% 28px no-repeat local,
+      linear-gradient(to top, color-mix(in srgb, var(--vc-text) 22%, transparent), transparent) 0 100% / 100% 14px no-repeat scroll;
+    background-color: var(--vc-bg);
+  }
 }
 .vc-exhibit.stage, .vc-exhibit.story { display: flex; flex-direction: column; gap: var(--gap); margin: 0; }
 .vc-exhibit > figcaption { margin: 0; }
@@ -179,6 +189,7 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
 .turn-row { display: flex; flex: 1 1 auto; align-items: center; gap: var(--vc-space-3) var(--vc-space-4); min-width: 0; }
 .turn-row[hidden] { display: none; }
 .turn-row .vc-turn__text { flex: 1 1 auto; min-width: 0; }
+#decision-ask[data-state="first"] { color: var(--vc-warning-text); font-weight: var(--vc-weight-semibold); }
 .turn-row .vc-turn__title { display: inline; margin-inline-end: 0.6em; }
 .back.vc-button { flex: none; }
 .back[hidden] { display: none; }
@@ -461,21 +472,28 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .opts-group .opt { padding-block: 2px; }
   .turn.vc-turn { padding-block: var(--vc-space-2); }
   .turn-row .vc-turn__title { font-size: var(--vc-font-size-lg); }
-  .vc-screen__foot { min-height: 44px; }
+  .vc-screen__foot { min-height: 0; padding-block: 2px; }
+  .vc-screen__foot .vc-byline__icon { min-width: 32px; min-height: 32px; }
 }
 /* Below 1000 px the screen flows as a page (Vici), so the bar keeps to the bottom of the window. */
 @media (max-width: 999.98px), (max-height: 599.98px) {
   .vc-screen { padding-bottom: var(--ask-room, 0px); }
   .turn.vc-turn { position: fixed; inset: auto 0 0 0; z-index: 20; flex-wrap: wrap; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 18px -10px var(--vc-shadow-color); }
   .panel.vc-dialog { inset: 0; border-width: 0; }
+  /* Bar and band leave room for what has the focus (WCAG 2.4.11). */
+  html { scroll-padding-bottom: calc(var(--ask-room, 0px) + 8px); }
   .lawmap { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .vc-screen__head .vc-claim { font-size: 1.5rem; }
   .vc-figures.kpis { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vc-figures.kpis > * { border-inline-start: 0; padding-inline-start: 0; }
   .kpi .vc-stat__value, .kpi .vc-stat__note { white-space: normal; }
-  /* On a phone the bar keeps one row: Back as an icon, the ask in the claim above, the action. */
-  .turn-row .vc-turn__text { display: none; }
+  /* On a phone the bar says what the page waits for in a short line above its one row: Back as an icon and
+     the action. */
+  .turn-row { flex-wrap: wrap; row-gap: 4px; }
+  .turn-row .vc-turn__text { flex: 1 0 100%; order: -1; font-size: var(--vc-font-size-sm); line-height: 1.3; }
+  .turn-row .vc-turn__title { font-size: var(--vc-font-size-sm); }
   .back .vc-icon + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .next.vc-button, .decide.vc-button { flex: 1 1 auto; min-width: 0; }
   .twin, .targets { grid-template-columns: minmax(0, 1fr); }
@@ -484,6 +502,16 @@ html { font-size: clamp(93.75%, 0.48vw + 50%, 112.5%); }
   .opt-detail { grid-column: 1 / -1; }
   .vc-screen__foot { padding-block: var(--vc-space-2); }
   .vc-screen__foot .vc-byline { flex-wrap: wrap; white-space: normal; }
+}
+
+/* A short window, such as 400 % zoom: the band scrolls away rather than covering the page. */
+@media (max-height: 499.98px) {
+  body.vc-screen > .vc-header { position: static; }
+  html { scroll-padding-top: 8px; }
+}
+/* The narrowest phones: the band's actions wrap rather than run off the screen. */
+@media (max-width: 359.98px) {
+  .vc-header__actions { flex-wrap: wrap; row-gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
