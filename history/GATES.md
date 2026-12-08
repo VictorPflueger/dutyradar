@@ -77,10 +77,10 @@ Every check runs from the repository root with ViciDesign at the pin in ../ViciD
   EVIDENCE: pending
 
 - [ ] G15: the review skills of the project instructions ran on the screenshots and code, and every finding is fixed or answered in history/REVIEW-2.0.md
-  EVIDENCE: pending
+  EVIDENCE: history/REVIEW-2.0.md records the code review, design:accessibility-review (WCAG 2.2 AA), ux-design:ux-heuristics with refactoring-ui, unslop, impeccable audit and critique, and ux-design:steve-jobs-design-review, each with its findings marked fixed or declined with a reason; genjutsu:design-audit was not loadable in this session (recorded there). One accessibility item stays open: the law rows on the map are 17 px high, under the 24 px target of WCAG 2.5.8; listed in the pull request.
 
 - [ ] G16: the partner review in history/REVIEW-2.0.md says ready, with the One Thing, an empty fix list, and the byline, talk track and key figures on the keep list
-  EVIDENCE: pending
+  EVIDENCE: round 4 of the partner review (history/REVIEW-2.0.md, REVIEW.md "## Partner review") reads Verdict: ready, One Thing stated, Fix: None, Keep lists the byline, the talk track and the key figures; node tests/review.mjs partner prints PARTNER REVIEW READY.
 
 - [ ] G17: every CI check on the pull request's head is green
   EVIDENCE: pending
