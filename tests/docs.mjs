@@ -1,11 +1,11 @@
-// The documents describe 2.3.0 (DR-09, A5). Node.js only.
+// The documents describe 3.0.0, the Vici 2.0 rebuild, with what 2.3.0 added (DR-09, A5). Node.js only.
 //   questions   DEMO_SCRIPT.md answers the six questions a first look at 2.1.0 raised and the two 2.3.0 adds
 //               (is a cluster a list of cuts, which duty types the radar counts), in English and German, each
 //               with a short answer that carries the figures js/story.js computes
-//   readme      README.md names version 2.3.0 and what it adds: the chain of terms, the duty types, the targets,
+//   readme      README.md names version 3.0.0, what it changes and what 2.3.0 added: the chain of terms, the duty types, the targets,
 //               overlaps that are not cuts, the funnel, the rules, the criteria, the options' rulebook or
 //               register and actors, the steps' new names
-//   design      DESIGN.md describes 2.3.0: the five window sizes, the chain, the ladder's types, the criteria
+//   design      DESIGN.md describes 3.0.0: the five window sizes, the chain, the ladder's types, the criteria
 //               and the options' panels; no law name on hover only
 //   sources     DATA_SOURCES.md records each public source with its date: the calibration's, the targets', the
 //               duty types' and the options' real-world parallels, with the reform bill's status
@@ -59,13 +59,13 @@ check(flat(script).includes(flat(W.en.money(F.merge))) && flat(script).includes(
 
 // ---- README.md -----------------------------------------------------------------------------------------------
 const readme = read("README.md");
-const adds = [/Version 2\.3\.0/, /## What 2\.3\.0 adds/, /31 laws \(19 acts, 12 ordinances\) › 778 sections › 4,904 sentences › 745 duties › 6 duty types/, /six duty types/i, /Berichtspflicht/, /official targets/i, /Overlaps, 203 of 745, "to check, not to cut"/, /745 duties › 203 with overlapping items \(48 clusters\) › 100 share more than master data \(32 clusters\) › 2 priced \(1 cluster\) › cut only after approval/, /five rules/i, /five criteria/i, /rulebook or register/i, /Target · Reading · Matching · Pricing · Decision/, /statistics register/];
+const adds = [/Version 3\.0\.0/, /## What 3\.0\.0 changes/, /## What 2\.3\.0 adds/, /31 laws \(19 acts, 12 ordinances\) › 778 sections › 4,904 sentences › 745 duties › 6 duty types/, /six duty types/i, /Berichtspflicht/, /official targets/i, /Overlaps, 203 of 745, "to check, not to cut"/, /745 duties › 203 with overlapping items \(48 clusters\) › 100 share more than master data \(32 clusters\) › 2 priced \(1 cluster\) › cut only after approval/, /five rules/i, /five criteria/i, /rulebook or register/i, /Target · Reading · Matching · Pricing · Decision/, /statistics register/];
 const missingReadme = adds.filter((re) => !re.test(readme));
-check(!missingReadme.length && !/## What 2\.2\.0 adds/.test(readme), `readme: README.md describes 2.3.0 in place of 2.2.0: the chain of terms, the six duty types, the official targets, overlaps that are not cuts, the funnel, the five rules, the five criteria, each option's rulebook or register, the steps' new names${missingReadme.length ? `; missing: ${missingReadme.map((re) => re.source).join(", ")}` : ""}`);
+check(!missingReadme.length && !/## What 2\.2\.0 adds/.test(readme), `readme: README.md names 3.0.0 and what it changes, and describes what 2.3.0 added in place of 2.2.0: the chain of terms, the six duty types, the official targets, overlaps that are not cuts, the funnel, the five rules, the five criteria, each option's rulebook or register, the steps' new names${missingReadme.length ? `; missing: ${missingReadme.map((re) => re.source).join(", ")}` : ""}`);
 
 // ---- DESIGN.md -----------------------------------------------------------------------------------------------
 const design = read("DESIGN.md");
-check(!/show on hover|on hover only|shows? on hover/i.test(design) && /count/i.test(design) && /ladder/i.test(design) && /highlight/i.test(design) && /2\.3\.0/.test(design) && /1536 × 864, 1440 × 900/.test(design) && /chain of terms/i.test(design) && /six duty types/i.test(design) && /five criteria/i.test(design) && /Target · Reading · Matching · Pricing · Decision/.test(design), "design: DESIGN.md describes 2.3.0: five window sizes, the chain of terms, the six duty types, the five criteria and the steps' names; no law name on hover only");
+check(!/show on hover|on hover only|shows? on hover/i.test(design) && /count/i.test(design) && /ladder/i.test(design) && /highlight/i.test(design) && /3\.0\.0/.test(design) && /1536 × 864, 1440 × 900/.test(design) && /chain of terms/i.test(design) && /six duty types/i.test(design) && /five criteria/i.test(design) && /Target · Reading · Matching · Pricing · Decision/.test(design), "design: DESIGN.md describes 2.3.0: five window sizes, the chain of terms, the six duty types, the five criteria and the steps' names; no law name on hover only");
 
 // ---- DATA_SOURCES.md -----------------------------------------------------------------------------------------
 const sources = read("DATA_SOURCES.md");

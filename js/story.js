@@ -30,7 +30,7 @@ export const LAWS = {
   milodokv_2015: ["Documentation ordinance", "Dokumentationsverordnung"],
   milomeldv: ["Notification ordinance", "Meldeverordnung"],
   arbzg: ["Working time", "Arbeitszeit"],
-  aentg_2009: ["Posted workers", "Arbeitnehmer-Entsendung"],
+  aentg_2009: ["Posted workers", "Arbeitnehmerentsendung"],
   verpackdg: ["Packaging", "Verpackungen"],
   elektrog_2015: ["Electrical equipment", "Elektrogeräte"],
   battdg: ["Batteries", "Batterien"],
@@ -71,7 +71,7 @@ export const REASONS = {
   Z1: { en: "because their items largely overlap", de: "weil sich ihre Angaben weitgehend überschneiden" },
   Z2: { en: "because the statistics register holds the data", de: "weil das Statistikregister die Daten führt" },
   // Keeping both is a decision with a reason (R3): the trade surveys also serve EU law, § 1 (1) no. 2 HdlDlStatG.
-  A3: { en: "because the trade surveys also deliver what EU law asks for (§ 1 (1) no. 2 HdlDlStatG), for the department to confirm", de: "weil die Handelserhebungen auch EU-Vorgaben erfüllen (§ 1 Abs. 1 Nr. 2 HdlDlStatG), vom Fachressort zu bestätigen" }
+  A3: { en: "because the trade surveys also deliver what EU law asks for (§ 1 (1) no. 2 of the Trade and Services Statistics Act), for the department to confirm", de: "weil die Handelserhebungen auch Vorgaben der EU erfüllen (§ 1 Abs. 1 Nr. 2 Handels- und Dienstleistungsstatistikgesetz), vom Fachressort zu bestätigen" }
 };
 /** The six types of duty: [singular, plural] per language. */
 export const TYPES = {
@@ -329,6 +329,8 @@ export function words(F, lang) {
       label: de ? "Ziel" : "Target",
       hint: de ? `${n(F.laws)} Vorschriften · ${n(F.sentences)} Sätze` : `${n(F.laws)} laws · ${n(F.sentences)} sentences`,
       title: de ? `${n(F.laws)} Vorschriften, ein Ziel: ein Drittel weniger Berichtspflichten` : `${n(F.laws)} laws, one target: a third fewer reporting duties`,
+      mark: de ? "ein Drittel weniger" : "a third fewer",
+      caption: de ? `Die Ziele und der Plan des Agenten` : `The targets and the agent's plan`,
       text: de
         ? parts`Die ${c1(`${n(F.laws)} Vorschriften`, "laws")} sind für diese Demo von Hand gewählt, aus fünf Themen mit vielen Meldungen der Wirtschaft. Der Agent liest jeden Satz darin.`
         : parts`The ${c1(`${n(F.laws)} laws`, "laws")} were chosen by hand for this demo from five topic areas full of business reporting. The agent reads every sentence in them.`,
@@ -341,6 +343,8 @@ export function words(F, lang) {
       label: de ? "Erfassung" : "Reading",
       hint: de ? `${n(F.candidates)} markiert · ${n(F.duties)} Pflichten` : `${n(F.candidates)} flagged · ${n(F.duties)} duties`,
       title: de ? `${n(F.duties)} Pflichten in ${n(F.sentences)} Sätzen` : `${n(F.duties)} duties in ${n(F.sentences)} sentences`,
+      mark: de ? `${n(F.duties)} Pflichten` : `${n(F.duties)} duties`,
+      caption: de ? `Eine der ${n(F.duties)} Pflichten, mit ihrem Satz` : `One of the ${n(F.duties)} duties, with its sentence`,
       text: de
         ? parts`Der Agent markiert ${c1(`${n(F.candidates)} Sätze`, "flagged")} mit einem Pflichtwort und einem Wort wie „muss“. ${c1(n(F.duties), "duties")} behält er als Pflichten, also als etwas, das eine Vorschrift jemandem auferlegt; ${c1(n(F.rejected), "discarded")} verwirft er. ${c1(`${n(F.reporting)} sind Berichtspflichten`, "duties:MELDEPFLICHT")}, die Pflichtart, die das Ziel kürzt.`
         : parts`The agent flags ${c1(`${n(F.candidates)} sentences`, "flagged")} with a duty word and a word such as “muss”. It keeps ${c1(n(F.duties), "duties")} as duties, things a law makes someone do, and discards ${c1(n(F.rejected), "discarded")}. ${c1(`${n(F.reporting)} are reporting duties`, "duties:MELDEPFLICHT")}, the duty type the target cuts.`,
@@ -353,6 +357,8 @@ export function words(F, lang) {
       label: de ? "Abgleich" : "Matching",
       hint: de ? `${n(F.clustered)} Pflichten in ${n(F.clusters)} Bündeln` : `${n(F.clustered)} duties in ${n(F.clusters)} clusters`,
       title: de ? `${n(F.clustered)} Pflichten überschneiden sich, gestrichen ist noch keine` : `${n(F.clustered)} duties overlap; none of them is cut yet`,
+      mark: de ? `${n(F.clustered)} Pflichten` : `${n(F.clustered)} duties`,
+      caption: de ? `Vom Fund zur Prüfung: ein Bündel von ${n(F.clusters)}` : `From finding to checking: one cluster of ${n(F.clusters)}`,
       // The funnel (A3): from every duty to the one a person may cut, each count opening what it counts.
       text: chain(
         c1(de ? `${n(fu?.duties ?? F.duties)} Pflichten` : `${n(fu?.duties ?? F.duties)} duties`, "duties"),
@@ -370,6 +376,8 @@ export function words(F, lang) {
       label: de ? "Bepreisung" : "Pricing",
       hint: de ? `${n(F.priced)} Bündel · ${n(F.options)} Optionen` : `${n(F.priced)} cluster · ${n(F.options)} options`,
       title: de ? `Eine Meldung statt zwei spart ${upTo}${m(F.merge)} im Jahr` : `One report instead of two saves ${upTo}${m(F.merge)} a year`,
+      mark: `${upTo}${m(F.merge)}`,
+      caption: de ? `${n(F.options)} Optionen, nach der Methode des Bundes bepreist` : `${n(F.options)} options, priced with the federal method`,
       text: de
         ? parts`Der Agent bepreist ${c1(`${n(F.options)} Optionen`, "options")} nach dem Leitfaden des Bundes zum Erfüllungsaufwand. Jeder Betrag zeigt, woher er kommt.`
         : parts`The agent prices ${c1(`${n(F.options)} options`, "options")} with the federal guide to compliance cost. Every amount shows where it comes from.`,
@@ -381,7 +389,9 @@ export function words(F, lang) {
     decide: {
       label: de ? "Entscheidung" : "Decision",
       hint: de ? `${n(1)} Entscheidung` : `${n(1)} decision`,
-      title: de ? "Sie entscheiden, was ins Dossier kommt" : "You decide what goes into the dossier",
+      title: de ? `Nur Ihre Freigabe streicht ${n(1)} Berichtspflicht` : `Only your approval cuts ${n(1)} reporting duty`,
+      mark: de ? `${n(1)} Berichtspflicht` : `${n(1)} reporting duty`,
+      caption: de ? `Die ${n(F.options)} Optionen, gleich gewichtet` : `The ${n(F.options)} options, of equal weight`,
       text: de
         ? "Der Agent schlägt vor, ein Mensch entscheidet; zu jeder Freigabe gibt es eine Formulierungshilfe. Nichts wird versendet."
         : "The agent proposes, a person decides; every approval comes with draft wording. Nothing is sent.",
@@ -392,24 +402,27 @@ export function words(F, lang) {
   // The bar's words: what the page waits for, said where the eye is, and the button that names where it
   // leads (Vici, Presenting step by step). Once decided, the story is over and the bar offers a new start.
   const ask = {
-    turn: de ? "Sie sind dran:" : "Your turn:", next: (step) => (de ? `Weiter: ${step}` : `Next: ${step}`), working: de ? "Der Agent arbeitet." : "The agent is at work.", pause: "Pause",
-    done: de ? "Fertig:" : "Done:", over: de ? `${n(F.waiting)} weitere Bündel warten auf einen Menschen.` : `${n(F.waiting)} more clusters are waiting for a person.`, again: de ? "Neu starten" : "Start again"
+    turn: de ? "Sie sind dran" : "Your turn", next: (step) => (de ? `Weiter: ${step}` : `Next: ${step}`), back: de ? "Zurück" : "Back",
+    done: de ? "Fertig" : "Done", over: de ? `${n(F.waiting)} weitere Bündel warten auf einen Menschen.` : `${n(F.waiting)} more clusters are waiting for a person.`, again: de ? "Neu starten" : "Start again"
   };
   const cut = (x) => (de ? `Das streicht eine Berichtspflicht: ${n(x)} der ${n(F.target)} (ein Drittel von ${n(F.reporting)}).` : `That cuts one reporting duty: ${n(x)} of the ${n(F.target)} (a third of ${n(F.reporting)}).`);
   // After the decision the step's title states the result, and the box under it says why and what it moved.
   const decided = {
     merge: {
       title: de ? `Freigegeben: Die Betriebe sparen ${upTo}${m(o.merge.relief)} im Jahr` : `Approved: businesses save ${upTo}${m(o.merge.relief)} a year`,
+      mark: `${upTo}${m(o.merge.relief)}`,
       text: de ? `Aus zwei Meldungen wird eine. ${cut(o.merge.reporting.removed)}` : `The two reports become one. ${cut(o.merge.reporting.removed)}`
     },
     register_retrieval: {
       title: de ? `Freigegeben: netto bis zu ${m(o.register_retrieval.relief)} Entlastung im Jahr` : `Approved: up to ${m(o.register_retrieval.relief)} a year of relief, net`,
+      mark: `${upTo}${m(o.register_retrieval.relief)}`,
       text: de
         ? `Die Betriebe sparen ${m(F.registerBusinesses)} im Jahr, die Verwaltung wendet für die Abrufe ${m(F.registerAdmin)} auf, dazu einmalig ${euros(F.oneOff, lang)} für die Anbindung. ${cut(o.register_retrieval.reporting.removed)}`
         : `Businesses save ${m(F.registerBusinesses)} a year, the administration spends ${m(F.registerAdmin)} on the lookups, plus ${euros(F.oneOff, lang)} once to connect the register. ${cut(o.register_retrieval.reporting.removed)}`
     },
     keep: {
       title: de ? "Beibehalten: Beide Meldungen bleiben" : "Kept: both reports stay",
+      mark: de ? "Beide Meldungen" : "both reports",
       text: de
         ? "Keine Entlastung und keine Umsetzungskosten. Auch Beibehalten ist eine Entscheidung: Nach den Eckpunkten der Bundesregierung sollen Berichtspflichten ohne Begründung zum 1. Januar 2028 entfallen."
         : "No relief and no cost to implement. Keeping is a decision too: under the government's key points, reporting duties without a reason are to lapse on 1 January 2028."
@@ -445,7 +458,7 @@ export function words(F, lang) {
       label: de ? "Die amtlichen Ziele" : "The official targets",
       rows: [
         { share: "−⅓", name: de ? "Berichts- und Auskunftspflichten zulasten der Wirtschaft" : "Duties of businesses to report or to give information", source: de ? "Föderale Modernisierungsagenda, 4. Dezember 2025" : "Federal and state modernisation agenda, 4 December 2025", url: SOURCES.agenda },
-        { share: "−⅓ · −½", name: de ? "Berichtspflichten · Dokumentationspflichten" : "Reporting duties · documentation duties", source: de ? "PflichtenLichten, Bundesministerium für Digitales und Staatsmodernisierung" : "PflichtenLichten, Federal Ministry for Digital Transformation and State Modernisation", url: SOURCES.lights }
+        { share: "−⅓ · −½", name: de ? "Berichtspflichten · Dokumentationspflichten" : "Reporting duties · documentation duties", source: de ? "PflichtenLichten (Prüfung aller Pflichten), Bundesministerium für Digitales und Staatsmodernisierung" : "PflichtenLichten (a review of every duty), Federal Ministry for Digital Transformation and State Modernisation", url: SOURCES.lights }
       ],
       // What the radar counts of it (E3), said openly beside the official wording.
       counts: [
@@ -474,11 +487,11 @@ export function words(F, lang) {
       bar: de ? `Balken: gemessen an der größten Vorschrift (${n(Math.max(...F.D.norms.map((x) => x.duties)))})` : `bar: duties against the largest law (${n(Math.max(...F.D.norms.map((x) => x.duties)))})`,
       twice: de ? "in Bündeln: Pflichten in einem Bündel" : "in clusters: duties in a cluster",
       unread: de ? "gestrichelt: noch nicht gelesen" : "dashed: not read yet",
-      reading: de ? "blau: wird gelesen" : "blue: being read",
+      reading: de ? "grau: wird gelesen" : "grey: being read",
       dim: de ? "blass: keine in einem Bündel" : "pale: none in a cluster",
       pick: de ? "A, B: das bepreiste Bündel" : "A, B: the cluster priced",
-      hl: de ? "lila: was die gewählte Zahl zählt" : "lilac: what the chosen count counts",
-      selected: de ? "weinrot: die gewählte Vorschrift" : "merlot: the law you picked"
+      hl: de ? "rosa: was die gewählte Zahl zählt" : "rose: what the chosen count counts",
+      selected: de ? "weinroter Strich: die gewählte Vorschrift" : "merlot line: the law you picked"
     },
     example: de ? `Eine der ${n(F.duties)} Pflichten` : `One of the ${n(F.duties)} duties`,
     law,
@@ -492,8 +505,8 @@ export function words(F, lang) {
     gloss: de ? null : "In English: businesses must answer these surveys.",
     // Where a statute says "Auskunftspflicht", why the radar counts it as a reporting duty (R1, Statistik).
     auskunft: de
-      ? parts`Die statistische ${q("Auskunftspflicht")} (§ 15 BStatG) zählt das Radar wie Bund und Länder als Berichtspflicht.`
-      : parts`Like the federal and state governments, the radar counts the statistical ${q("Auskunftspflicht")} (§ 15 BStatG) as a reporting duty.`,
+      ? parts`Die statistische ${q("Auskunftspflicht")} (§ 15 Bundesstatistikgesetz) zählt das Radar wie Bund und Länder als Berichtspflicht.`
+      : parts`Like the federal and state governments, the radar counts the statistical ${q("Auskunftspflicht")} (§ 15 of the Federal Statistics Act) as a reporting duty.`,
     official: de ? "Konsolidierte Fassung von gesetze-im-internet.de, nicht amtlich." : "Consolidated text from gesetze-im-internet.de, not the official version.",
     newTab: de ? "öffnet in einem neuen Tab" : "opens in a new tab",
     // Step 3 shows one cluster of 48 and says why this one (R2, as 1.0.0 chose it): no ranking stands behind it.
@@ -510,7 +523,7 @@ export function words(F, lang) {
     options: de ? "Entlastung pro Jahr, je Option" : "Relief a year, by option",
     // Each option names its rulebook or register and who acts, at its bar (A4); its amount opens the rest.
     option: {
-      merge: { name: de ? "Zusammenlegen" : "Merge the two reports", detail: de ? "im HdlDlStatG; Wirtschaftsministerium, Bundestag, Bundesrat, statistische Ämter" : "in the HdlDlStatG; economy ministry, Bundestag, Bundesrat, statistical offices" },
+      merge: { name: de ? "Zusammenlegen" : "Merge the two reports", detail: de ? "im Handels- und Dienstleistungsstatistikgesetz; Wirtschaftsministerium, Bundestag, Bundesrat, statistische Ämter" : "in the Trade and Services Statistics Act; economy ministry, Bundestag, Bundesrat, statistical offices" },
       register_retrieval: { name: de ? "Registerabruf" : "Take the data from the register", detail: de ? "aus dem Statistikregister; Statistisches Bundesamt, Finanzämter, Arbeitsagentur; simuliert" : "from the statistics register; statistical office, tax offices, employment agency; simulated" },
       keep: { name: de ? "Beide behalten" : "Keep both", detail: de ? "nichts ändert sich; das Fachressort begründet es" : "nothing changes; the department gives the reason" }
     },
@@ -524,12 +537,12 @@ export function words(F, lang) {
     },
     // The merge's draft reaches further than the relief it prices (R3): a note to check, at the dossier entry.
     reach: de
-      ? `Zu prüfen: Der Entwurf hebt § 9 Abs. 1 ProdGewStatG ganz auf, die Auskunftspflicht für alle Erhebungen nach §§ 2 bis 6a, nicht nur für die bis zu ${n(c.population.units)} Betriebe, die die Entlastung zählt. Die Legistik müsste ihn auf diese begrenzen.`
-      : `To check: the draft repeals § 9 (1) ProdGewStatG in full, the duty to answer every survey under §§ 2 to 6a, not only for the up to ${n(c.population.units)} sites the relief counts. Legal drafting would have to limit it to those.`,
+      ? `Zu prüfen: Der Entwurf hebt § 9 Abs. 1 des Gesetzes über die Statistik im Produzierenden Gewerbe (ProdGewStatG) ganz auf, die Auskunftspflicht für alle Erhebungen nach §§ 2 bis 6a, nicht nur für die bis zu ${n(c.population.units)} Betriebe, die die Entlastung zählt. Die Legistik müsste ihn auf diese begrenzen.`
+      : `To check: the draft repeals § 9 (1) of the Production Statistics Act (ProdGewStatG) in full, the duty to answer every survey under §§ 2 to 6a, not only for the up to ${n(c.population.units)} sites the relief counts. Legal drafting would have to limit it to those.`,
     // The register's draft says "Unternehmensregister"; only the statistics register can be meant (R3).
     registerName: de
-      ? "„Unternehmensregister“ im Entwurf meint das Statistikregister nach § 13 BStatG, nicht das Unternehmensregister nach § 8b HGB."
-      : "“Unternehmensregister” in the draft means the statistics register under § 13 BStatG, not the company register under § 8b HGB.",
+      ? "„Unternehmensregister“ im Entwurf meint das Statistikregister nach § 13 Bundesstatistikgesetz, nicht das Unternehmensregister nach § 8b Handelsgesetzbuch."
+      : "“Unternehmensregister” in the draft means the statistics register under § 13 of the Federal Statistics Act, not the company register under § 8b of the Commercial Code.",
     nothingSent: de ? "Nichts wird versendet." : "Nothing is sent.",
     approved: de ? "Freigegeben" : "Approved",
     kept: de ? "Entschieden" : "Decided",
@@ -549,8 +562,26 @@ export function words(F, lang) {
     if (!norm.clustered) return de ? `Keine der ${n(norm.duties)} Pflichten in ${name} steht in einem Bündel.` : `None of the ${n(norm.duties)} duties in ${name} is in a cluster.`;
     return de ? `${n(norm.clustered)} der ${n(norm.duties)} Pflichten in ${name} stehen in Bündeln; bepreist ist davon in diesem Lauf keine.` : `${n(norm.clustered)} of the ${n(norm.duties)} duties in ${name} are in clusters; none of them is priced in this run.`;
   };
+  // The screen's frame (Vici 2.0): each exhibit's number and caption, its source line, the two panels' labels
+  // and the one sentence that says how they relate, at the first step.
+  const screen = {
+    exhibit: (step, i) => `${de ? "Abbildung" : "Exhibit"} ${n(step + 1)}.${n(i)}`,
+    stage: (index) => (index === 0
+      ? (de ? `Die ${n(F.laws)} Vorschriften nach Thema, noch ungelesen` : `The ${n(F.laws)} laws by topic, not read yet`)
+      : index === 1
+        ? (de ? `Die ${n(F.laws)} Vorschriften nach Thema, mit ihren Pflichten` : `The ${n(F.laws)} laws by topic, with their duties`)
+        : (de ? `Die ${n(F.laws)} Vorschriften nach Thema, mit den Pflichten in Bündeln` : `The ${n(F.laws)} laws by topic, with the duties in clusters`)),
+    decided: de ? "Die Entscheidung und das Entlastungsdossier" : "The decision and the relief dossier",
+    stageSource: de ? `Quelle: gesetze-im-internet.de, konsolidierte Fassungen, Stand ${longDate(F.retrieved, lang)}.` : `Source: gesetze-im-internet.de, consolidated texts, as of ${longDate(F.retrieved, lang)}.`,
+    storySource: (index) => (index <= 2
+      ? (de ? "Quelle: die Gesetzestexte und der Lauf R1 aus Release 1.0.0, nachgespielt; kein Modell wird aufgerufen." : "Source: the law texts and run R1 of release 1.0.0, replayed; no model is called.")
+      : (de ? "Quelle: Leitfaden zum Erfüllungsaufwand von Destatis (Februar 2026); Fallzahlen angenommen, der Lauf nachgespielt." : "Source: the Destatis guide on compliance cost (February 2026); case numbers assumed, the run replayed.")),
+    stageLabel: de ? "Was die Vorschriften enthalten" : "What the laws hold",
+    storyLabel: de ? "Was der Agent tut" : "What the agent does",
+    relation: de ? "Links die Vorschriften, wie der Agent sie liest; rechts, was er daraus macht." : "Left, the laws as the agent reads them; right, what it makes of them."
+  };
   return {
-    lang, steps, ask, decided, kpi, evidence, relation, pair, lawsWord,
+    lang, steps, ask, decided, kpi, evidence, relation, pair, lawsWord, screen,
     item: (id) => itemName(id, lang), money: (x) => money(x, lang), n, m, minutes: (x) => minutes(x, lang), date: longDate(F.retrieved, lang)
   };
 }

@@ -1,8 +1,8 @@
 # Duty Radar (Pflichten-Radar)
 
-An AI agent reads 31 laws, finds duties whose items overlap and prices the relief with the federal compliance-cost method. An overlap is a candidate to check, not a cut: a person approves every cut. Five steps, five minutes, in English and German. Version 2.3.0.
+An AI agent reads 31 laws, finds duties whose items overlap and prices the relief with the federal compliance-cost method. An overlap is a candidate to check, not a cut: a person approves every cut. Five steps, five minutes, in English and German. Version 3.0.0.
 
-Live: <https://victorpflueger.github.io/dutyradar/>. EN | DE in the header, or `?lang=de`.
+Live: <https://victorpflueger.github.io/dutyradar/>. English | Deutsch in the band, or `?lang=de`.
 
 Built by Victor Pflüger: [LinkedIn](https://www.linkedin.com/in/victorpflueger), [website](https://victorpflueger.github.io/VIP/index.html).
 
@@ -10,20 +10,26 @@ Built by Victor Pflüger: [LinkedIn](https://www.linkedin.com/in/victorpflueger)
 
 The federal and state governments agreed on 4 December 2025 to cut reporting and information duties on businesses by at least a third; the federal ministry's PflichtenLichten names a third fewer reporting duties and half the documentation duties. Where do you start? Duty Radar shows an agent that reads the law, finds 745 duties, spots two monthly reports asking the same 4 items, prices three options and hands the decision to a person. Merging the two reports saves businesses up to €1.51m a year and cuts 1 of the 107 reporting duties the target asks for in these laws. "Up to", because the law doesn't say how many businesses file both reports: public counts cap them at 22,217.
 
+## What 3.0.0 changes
+
+3.0.0 rebuilds the page on Vici 2.0 and keeps the case: the same data, figures and decision, in both languages.
+
+- Vici's exhibit layout: a band with the filter icon, SIMULATION and the five steps; a claim with its figure marked and the three key figures top right; two numbered exhibits, the law map and the story, each with a source line; the decision bar; the byline at the end.
+- Nothing moves on by itself. In 2.3.0 the button played the agent's work for 4 to 9 seconds, then moved on. Now Next changes the step at once; on Reading and Matching the map replays the step before and stops. Pause is gone.
+- Vici's files, unchanged, at the commit `vici/README.md` names, with its theme script.
+
 ## What 2.3.0 adds
 
-A domain expert who sees only the screens should know what each term means, that an overlap is not a cut, and what each option would change.
-
-- The terms. Over the law map a chain of counts: 31 laws (19 acts, 12 ordinances) › 778 sections › 4,904 sentences › 745 duties › 6 duty types; each count opens its rung on the ladder. The ladder defines act and ordinance and tabulates the six duty types: what a business does, the law's words, the counts at businesses and administration, the target. "Reporting duty" (Berichtspflicht) is the type the target cuts, the statistics acts' duty to answer surveys included. Both guides take their definitions from the ladder.
-- The target. Step 1 quotes both official targets with their sources and says what the radar counts: 320 reporting duties, the administration's 43 included; a third is 107.
-- Overlaps, not cuts. The first key figure reads Overlaps, 203 of 745, "to check, not to cut". Step 3 shows a funnel: 745 duties › 203 with overlapping items (48 clusters) › 100 share more than master data (32 clusters) › 2 priced (1 cluster) › cut only after approval. The list of clusters states the five rules and shows every duty with all its items, the shared ones marked. Step 3 says why the demo prices this pair; the other 47 are not priced.
-- Compare and check. Before a cut, five criteria, each shown, assumed or open: the same businesses, the same survey unit, the same items defined alike, no binding rule, a person's approval. One line at the options sums them up.
-- The options. Each names its rulebook or register and who would act; its panel starts with what happens, an example, the duties, the actors and what is open, then the figure's derivation. Keeping both brings €0 and no cost to implement but needs a reason. At the decision the three weigh the same, and one button records the choice. A note says what to check: the merge's draft repeals § 9 (1) ProdGewStatG in full; the register meant is the statistics register.
-- The steps are nouns: Target · Reading · Matching · Pricing · Decision. The law list's column heads no longer touch; the page also fits 1536 × 864 and 1440 × 900.
+- The terms: a chain over the law map, 31 laws (19 acts, 12 ordinances) › 778 sections › 4,904 sentences › 745 duties › 6 duty types, each count opening its rung on the ladder, which tabulates the six duty types. "Reporting duty" (Berichtspflicht) is the type the target cuts.
+- The target: step 1 quotes both official targets with their sources: 320 reporting duties, so a third is 107.
+- Overlaps, not cuts: the first key figure reads Overlaps, 203 of 745, "to check, not to cut". Step 3's funnel: 745 duties › 203 with overlapping items (48 clusters) › 100 share more than master data (32 clusters) › 2 priced (1 cluster) › cut only after approval. The clusters' list states the five rules.
+- Compare and check: five criteria before a cut, each shown, assumed or open.
+- The options: each names its rulebook or register (the statistics register) and who would act; at the decision the three weigh the same.
+- The steps: Target · Reading · Matching · Pricing · Decision.
 
 ## How to show it
 
-The page opens with How it works, Vici's guide; its last chapter is the talk track, five steps of a minute each. Wherever the page waits, a bar under the story says "Your turn" and holds the one button that runs the agent to the next step.
+The page opens with How it works, Vici's guide; its last chapter is the talk track, five steps of a minute each. Wherever the page waits, the bar under the exhibits says "Your turn" and holds the one button, which goes to the next step at once and waits there.
 
 | Step | The screen | What to open |
 |---|---|---|
@@ -76,12 +82,13 @@ Address options: `?lang=de` German, `?guide=0` without the guide, `?guide=presen
 | Path | What it holds |
 |---|---|
 | `index.html` | The page and both guides, English and German |
-| `js/` | Ten modules: start-up and controls (`main.js`), drawing (`view.js`), the panel (`panel.js`), the lists (`lists.js`), the steps' words and figures (`story.js`), the panels' words (`explain.js`), the fixed words and the glossary (`copy.js`), number formats (`format.js`), the language before start-up (`lang.js`), the theme (`theme.js`) |
+| `js/` | Nine modules: start-up and controls (`main.js`), drawing (`view.js`), the panel (`panel.js`), the lists (`lists.js`), the steps' words and figures (`story.js`), the panels' words (`explain.js`), the fixed words and the glossary (`copy.js`), number formats (`format.js`), the language before start-up (`lang.js`). Vici's `vici-theme.js` keeps the theme |
 | `css/app.css` | The page around Vici |
 | `data/story.js`, `data/inventory.js` | The figures, and every duty, discarded sentence and cluster, generated from release 1.0.0 |
 | `vici/` | Vici, Victor's design system, unchanged at the commit `vici/README.md` names |
 | `tools/build-story.mjs` | Builds and checks both data files |
 | `tests/` | The suites |
+| `history/` | The 3.0.0 rebuild's gate ledger (`GATES.md`), its checks, the case captured before it, the reviews and screenshots |
 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md), [DESIGN.md](DESIGN.md), [DATA_SOURCES.md](DATA_SOURCES.md), [REVIEW.md](REVIEW.md) | The presenter's guide, the design notes, the sources, the reviews |
 
 Prototype, not an official federal government service. No licence file yet: all rights reserved.

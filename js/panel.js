@@ -127,7 +127,7 @@ export function createPanel({ F, getState, onMark, onSelect, onGo }) {
   function place() {
     // The comparison and the ladder, with its table of duty types, take more room.
     const wide = current === "compare" || current?.startsWith("ladder");
-    const top = document.querySelector(".player").getBoundingClientRect().bottom;
+    const top = document.querySelector(".vc-screen__head").getBoundingClientRect().bottom;
     const story = $("story").getBoundingClientRect();
     dlg.style.setProperty("--panel-top", `${Math.round(top)}px`);
     dlg.style.setProperty("--panel-left", `${Math.round(wide ? Math.max(story.left - story.width * 0.55, story.left * 0.4) : story.left)}px`);

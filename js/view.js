@@ -62,30 +62,43 @@ export function drawStepLabels(w) {
 
 // ------------------------------------------------------------------ key figures
 
-/** The three tiles at step `index` after `decision`: the stake from the first screen, moved by the decision. */
+/** The number a key figure shows, without its units and its old value. */
+const figureText = (value) => [...value.childNodes].filter((n) => !(n.nodeType === 1 && (n.classList.contains("vc-stat__unit") || n.classList.contains("vc-stat__unit--before") || n.classList.contains("vc-stat__was")))).map((n) => n.textContent).join("").trim();
+
+/** Sets a key figure's number through Vici.figure, which draws the highlighter across a figure a decision moved
+ *  and keeps the units and the old value struck through beside it; only when something changed, so a redraw
+ *  never replays the mark. Without Vici the number is written as text. */
+function setFigure(el, text, marked) {
+  const value = el.querySelector(".vc-stat__value");
+  if (figureText(value) === text && el.hasAttribute("data-vc-changed") === marked) return;
+  if (window.Vici?.figure) { window.Vici.figure(el, text, { mark: marked }); return; }
+  for (const n of [...value.childNodes]) if (!(n.nodeType === 1 && /vc-stat__(unit|was)/.test(n.className))) n.remove();
+  value.insertBefore(document.createTextNode(text), value.querySelector(".vc-stat__unit:not(.vc-stat__unit--before)"));
+}
+
+/** The three key figures at step `index` after `decision`: the stake from the first screen, moved by the
+ *  decision. A figure the decision moved keeps its old value struck through (vc-stat__was) and carries Vici's
+ *  highlighter. */
 export function drawKpis(F, w, index, decision) {
   const k = kpisAt(F, index, decision);
-  // A figure the decision moved keeps its old value, struck through before the new one (vc-stat__was).
-  const tile = (id, label, main, note, of = null, was = null) => {
+  const tile = (id, label, main, note, { of = null, was = null, pre = null } = {}) => {
     const el = $(id);
     setText(el.querySelector(".vc-stat__label"), label);
-    setText(el.querySelector(".kpi-main"), main);
     setText(el.querySelector(".kpi-note"), note);
     const old = el.querySelector(".vc-stat__was");
     if (old) { old.hidden = was === null; setText(old, was ?? ""); }
-    const tail = el.querySelector(".kpi-of");
-    if (tail) { tail.hidden = of === null; setText(tail, of ?? ""); }
+    const unit = el.querySelector(".kpi-of");
+    // The spaces are in the words, so the tile reads "203 of 745" also to a screen reader and in a copy.
+    if (unit) { unit.hidden = of === null; setText(unit, of === null ? "" : ` ${of}`); }
+    const before = el.querySelector(".kpi-pre");
+    if (before) { before.hidden = pre === null; setText(before, pre === null ? "" : `${pre} `); }
+    setFigure(el, main, was !== null);
     return el;
   };
-  tile("kpi-twice", w.kpi.twice.label, w.n(k.twice.value), w.kpi.twice.note, ` ${w.kpi.twice.of} ${w.n(k.twice.of)}`);
-  const stake = tile("kpi-stake", w.kpi.stake.label, w.money(k.stake.value), w.kpi.stake[k.stake.note], null, k.stake.was === null ? null : w.money(k.stake.was));
+  tile("kpi-twice", w.kpi.twice.label, w.n(k.twice.value), w.kpi.twice.note, { of: `${w.kpi.twice.of} ${w.n(k.twice.of)}` });
   // "Up to" while the relief rests on the assumed overlap (DR-06).
-  const pre = stake.querySelector(".kpi-pre");
-  pre.hidden = !k.stake.upTo;
-  setText(pre, w.kpi.stake.upTo);
-  if (k.stake.done) stake.dataset.tone = "done";
-  else delete stake.dataset.tone;
-  tile("kpi-cut", w.kpi.cut.label, w.n(k.cut.value), w.kpi.cut.note, ` ${w.kpi.cut.of} ${w.n(k.cut.of)}`, k.cut.was === null ? null : w.n(k.cut.was));
+  tile("kpi-stake", w.kpi.stake.label, w.money(k.stake.value), w.kpi.stake[k.stake.note], { was: k.stake.was === null ? null : w.money(k.stake.was), pre: k.stake.upTo ? w.kpi.stake.upTo : null });
+  tile("kpi-cut", w.kpi.cut.label, w.n(k.cut.value), w.kpi.cut.note, { of: `${w.kpi.cut.of} ${w.n(k.cut.of)}`, was: k.cut.was === null ? null : w.n(k.cut.was) });
 }
 
 // ------------------------------------------------------------------ the law map
@@ -117,7 +130,7 @@ export function createLawMap(F) {
   function draw(index, p, w) {
     last = { index, p, w };
     setParts($("stage-title"), w.evidence.stage);
-    setParts($("stage-meta"), w.evidence.meta);
+    setText($("stage-meta"), w.screen.stageSource);
     for (const el of box.querySelectorAll(".lawmap-head")) {
       setText(el.querySelector(".h-law"), w.evidence.columns.law);
       setText(el.querySelector(".h-duties"), w.evidence.columns.duties);
@@ -216,7 +229,7 @@ function duty(F, w) {
 function twin(F, w) {
   const c = F.D.cluster;
   const shared = new Set(c.shared.map((i) => i.id));
-  // The items both duties ask for, in lilac (A3); what only one asks shows in the comparison and the list.
+  // The items both duties ask for, in the agent's blue (A3); what only one asks shows in the comparison and the list.
   const tags = (ids) => `<ul class="chips">${ids.map((id) => `<li><span class="vc-tag vc-tag--sm vc-tag--feature">${esc(w.item(id))}</span></li>`).join("")}</ul>`;
   // Both sentences read the same: the sentence once, under both sections.
   const [a] = c.members;
@@ -290,12 +303,28 @@ export function drawEvidence(F, w, index, p, decision, choice = null) {
 
 // ------------------------------------------------------------------ the story beside it
 
-/** The step's title, words, the agent's sentence, the law picked on the map and who carries the duty; at
- *  the last step the decision and its outcome: once decided, the title states the result. */
+/** The claim with its figure in a mark: the step's title, or once decided the result. */
+function drawClaim(text, mark) {
+  const el = $("story-title");
+  const at = mark ? text.indexOf(mark) : -1;
+  const html = at < 0 ? esc(text) : `${esc(text.slice(0, at))}<mark>${esc(mark)}</mark>${esc(text.slice(at + mark.length))}`;
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+}
+
+/** The step's claim, the exhibits' numbers, captions and sources, the story's words, the agent's sentence,
+ *  the law picked on the map and who carries the duty; at the last step the decision and its outcome: once
+ *  decided, the claim states the result. */
 export function drawStory(F, w, index, decision, selected) {
   const s = w.steps[STEP_IDS[index]];
   const done = Boolean(decision) && index === STEP_IDS.length - 1;
-  setText($("story-title"), done ? w.decided[decision].title : s.title);
+  drawClaim(done ? w.decided[decision].title : s.title, done ? w.decided[decision].mark : s.mark);
+  document.body.dataset.step = STEP_IDS[index];
+  setText($("stage-no"), w.screen.exhibit(index, 1));
+  setText($("story-no"), w.screen.exhibit(index, 2));
+  setText($("stage-cap"), w.screen.stage(index));
+  setText($("story-cap"), done ? w.screen.decided : s.caption);
+  setText($("story-source"), w.screen.storySource(index));
+  // The two panels say once, at the first step, how they relate (Vici, Two panels say what they are).
   setParts($("story-text"), s.text);
   setParts($("agent-text"), s.agent);
   const norm = selected ? F.D.norms.find((n) => n.id === selected) : null;
@@ -307,9 +336,9 @@ export function drawStory(F, w, index, decision, selected) {
   if (index >= 2) setParts(who, w.evidence.who);
   $("story").dataset.decided = String(done);
   $("story").dataset.outcome = done ? decision : "";
-  $("decision").hidden = index !== STEP_IDS.length - 1;
-  // Once decided, the question and its buttons go: the outcome answers them.
-  $("decision-bar").hidden = Boolean(decision);
+  $("decision").hidden = !done;
+  // Once decided, the question and its button go: the outcome answers them.
+  $("decision-bar").hidden = index !== STEP_IDS.length - 1 || Boolean(decision);
   const out = $("decision-outcome");
   out.hidden = !decision;
   if (decision) setText(out, w.decided[decision].text);

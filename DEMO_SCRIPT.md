@@ -6,9 +6,9 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 
 1. Open <https://victorpflueger.github.io/dutyradar/> in a new tab: the guide opens by itself. For German, add `?lang=de`.
 2. `?guide=present` opens the talk track directly; `?guide=0` skips the guide.
-3. Close the guide with Start. Back to the start, the arrow right of the steps, clears a decision.
-4. Wherever the page waits, a bar under the story says “Your turn” and holds the one button, which names where it leads, such as “Next: Reading”: it runs the agent to the next step and stops there. A merlot ring pulses around the button three times, then stays as a frame. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
-5. Every count is a button. It opens what it counts beside the story and marks its laws on the map; Esc closes it. What each number counts, beside the steps, opens the ladder from law to decision.
+3. Close the guide with Start. Start again, the round arrow in the band, clears a decision.
+4. Wherever the page waits, the bar under the exhibits says “Your turn” and holds the one button, which names where it leads, such as “Next: Reading”. It goes there at once; on Reading and Matching the map replays the step before and stops. Nothing moves on by itself. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
+5. Every count is a button. It opens what it counts beside the story and marks its laws on the map; Esc closes it. What each number counts, over the law map, opens the ladder from law to decision.
 6. Keys: 1 to 5 for the steps, the arrows, Space for the button in the bar, Home for the start, Esc to close a list.
 7. Once loaded the page needs no network: it talks to no server.
 

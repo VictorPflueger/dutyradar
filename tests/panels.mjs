@@ -358,7 +358,7 @@ try {
       const upTo = lang === "de" ? "bis zu" : "up to";
       const assumed = lang === "de" ? /angenommen|Annahme/ : /assumed/;
       const off = [];
-      const tile = () => page.evaluate(() => { const t = document.getElementById("kpi-stake"); const pre = t.querySelector(".kpi-pre"); return { pre: pre && pre.getClientRects().length ? pre.textContent.trim() : "", main: t.querySelector(".kpi-main").textContent, note: t.querySelector(".kpi-note").textContent.replace(/\s+/g, " ").trim() }; });
+      const tile = () => page.evaluate(() => { const t = document.getElementById("kpi-stake"); const pre = t.querySelector(".kpi-pre"); return { pre: pre && pre.getClientRects().length ? pre.textContent.trim() : "", main: [...t.querySelector(".vc-stat__value").childNodes].filter((c) => !(c.nodeType === 1 && /vc-stat__(unit|was)/.test(c.className))).map((c) => c.textContent).join(""), note: t.querySelector(".kpi-note").textContent.replace(/\s+/g, " ").trim() }; });
       for (const [step, decision] of [[0, null], [1, null], [2, null], [3, null], [4, null], [4, "keep"], [4, "merge"], [4, "register_retrieval"]]) {
         await atStep(page, step, decision);
         const t = await tile();
@@ -400,8 +400,9 @@ try {
       const rungs = ["laws", "sections", "sentences", "duties", "types"];
       const counts = [F.laws, F.paragraphs, F.sentences, F.duties, Object.keys(D.totals.byType).length];
       const textOk = head.text === norm(S.asText(W[lang].evidence.stage)) && head.seps === 4 && head.opens.map((o) => o.open).join() === rungs.map((r) => `ladder:${r}`).join() && head.opens.every((o, i) => o.text.startsWith(fmt(counts[i], lang)));
-      // Nothing twice: the law list's head adds the date, none of the chain's counts.
-      const metaOk = head.meta === norm(S.asText(W[lang].evidence.meta)) && !/\d{3}/.test(head.meta.replace(/\d{4}$/, ""));
+      // Nothing twice: the law list's source line (Vici 2.0's exhibit source) adds the source and its date,
+      // none of the chain's counts.
+      const metaOk = head.meta === norm(S.asText(W[lang].screen.stageSource)) && head.meta.includes(S.asText(W[lang].evidence.meta).replace(/^(as of|Stand) /, "")) && !/\d{3}/.test(head.meta.replace(/\d{4}\.?$/, ""));
       check(textOk && metaOk && head.visible, `chain: ${NAME[lang]}: step 1 shows "${head.text}" without a click, each count a button to its rung; the law list's head adds only "${head.meta}"`);
       const off = [];
       for (const r of rungs) {
@@ -526,7 +527,7 @@ try {
         : `${n(f.duties)} duties › ${n(f.overlap.duties)} with overlapping items (${n(f.overlap.clusters)} clusters) › ${n(f.core.duties)} share more than master data (${n(f.core.clusters)} clusters) › ${n(f.priced.duties)} priced (${n(f.priced.clusters)} cluster) › cut only after approval`;
       check(s.text === funnel && s.opens.join() === "duties,clusters,clusters:core,compare", `step3: ${NAME[lang]}: the funnel "${s.text}", each count opening what it counts (${s.opens.join(", ")})`);
       check(s.label === norm(W[lang].evidence.twin) && s.laws.join() === "A,B" && (lang === "de" ? /^Für diese Demo gewählt/ : /^Chosen for this demo/).test(s.why) && s.why.includes(n(F.waiting)) && s.whyOpens.join() === "clusters" && !promising.length, `step3: ${NAME[lang]}: "${s.label}", A and B; why this one: "${s.why}"; no "most promising" on any step${promising.length ? ` (but at ${promising.join(", ")})` : ""}`);
-      const kpi = await page.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => { const of = k.querySelector(".kpi-of"); return { label: k.querySelector(".vc-stat__label").textContent.trim(), value: (k.querySelector(".kpi-main").textContent + (of && !of.hidden ? of.textContent : "")).replace(/\s+/g, " ").trim(), note: k.querySelector(".kpi-note").textContent.trim() }; }));
+      const kpi = await page.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => { const of = k.querySelector(".kpi-of"); return { label: k.querySelector(".vc-stat__label").textContent.trim(), value: ([...k.querySelector(".vc-stat__value").childNodes].filter((c) => !(c.nodeType === 1 && /vc-stat__(unit|was)/.test(c.className))).map((c) => c.textContent).join("") + (of && !of.hidden ? ` ${of.textContent.trim()}` : "")).replace(/\s+/g, " ").trim(), note: k.querySelector(".kpi-note").textContent.trim() }; }));
       const E4 = lang === "de" ? ["Überschneidungen", "203 von 745", "Prüfkandidaten, keine Streichliste", "Gestrichene Berichtspflichten"] : ["Overlaps", "203 of 745", "to check, not to cut", "Reporting duties cut"];
       check(kpi[0].label === E4[0] && kpi[0].value === E4[1] && kpi[0].note === E4[2] && kpi[2].label === E4[3], `step3: ${NAME[lang]}: the key figures read "${kpi[0].label} ${kpi[0].value}, ${kpi[0].note}" and "${kpi[2].label}" (E4)`);
       if (lang === "de") await page.screenshot({ path: path.join(out, "step3-de.png") });

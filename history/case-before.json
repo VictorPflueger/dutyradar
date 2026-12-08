@@ -1,0 +1,552 @@
+{
+ "facts": {
+  "option": {
+   "merge": {
+    "id": "O-C-046-merge",
+    "type": "merge",
+    "label": {
+     "en": "Merge",
+     "de": "Zusammenführen"
+    },
+    "net": -1505423.9200000004,
+    "businesses": -1505423.9200000004,
+    "administration": 0,
+    "duties": -1,
+    "oneOff": 0,
+    "removes": [
+     "D-prodgewstatg-p9-1"
+    ],
+    "reason": {
+     "code": "Z1",
+     "en": "Duplicate collection",
+     "de": "Doppelerhebung"
+    },
+    "wording": "§ 9 ProdGewStatG Absatz 1 wird aufgehoben; die Angaben werden mit der Meldung nach § 11 HdlDlStatG Absatz 1 übermittelt. [Entwurf, rechtlich zu prüfen]",
+    "gist": "The production survey's own report is repealed; its data travels with the monthly trade and services report.",
+    "risk": []
+   },
+   "register_retrieval": {
+    "id": "O-C-046-register_retrieval",
+    "type": "register_retrieval",
+    "label": {
+     "en": "Register retrieval",
+     "de": "Registerabruf"
+    },
+    "net": -1453880.4800000002,
+    "businesses": -1848454.4000000001,
+    "administration": 394573.92,
+    "duties": -1,
+    "oneOff": 250000,
+    "removes": [
+     "D-hdldlstatg-p11-1"
+    ],
+    "reason": {
+     "code": "Z2",
+     "en": "Register available",
+     "de": "Register verfügbar"
+    },
+    "wording": "In § 11 HdlDlStatG Absatz 1 werden nach den Wörtern „Für die Erhebungen besteht Auskunftspflicht“ die Wörter „, soweit die Angaben nicht aus dem Unternehmensregister abgerufen werden“ eingefügt. [Entwurf, rechtlich zu prüfen]",
+    "gist": "The monthly trade and services report applies only where the data cannot be retrieved from the business register.",
+    "risk": [
+     {
+      "en": "The register must hold the data as up to date as needed",
+      "de": "Das Register muss die Daten in der benötigten Aktualität führen"
+     }
+    ]
+   },
+   "keep": {
+    "id": "O-C-046-keep",
+    "type": "keep",
+    "label": {
+     "en": "Keep",
+     "de": "Beibehalten"
+    },
+    "net": 0,
+    "businesses": 0,
+    "administration": 0,
+    "duties": 0,
+    "oneOff": 0,
+    "removes": [],
+    "reason": {
+     "code": "A3",
+     "en": "Needed for the department's task",
+     "de": "Fachlich notwendig"
+    },
+    "wording": null,
+    "gist": null,
+    "risk": []
+   }
+  },
+  "laws": 31,
+  "acts": 19,
+  "ordinances": 12,
+  "paragraphs": 778,
+  "sentences": 4904,
+  "retrieved": "2026-11-19",
+  "candidates": 870,
+  "duties": 745,
+  "rejected": 125,
+  "byType": {
+   "INFORMATIONSPFLICHT": 152,
+   "KONTROLLPFLICHT": 45,
+   "MELDEPFLICHT": 320,
+   "DOKUMENTATIONSPFLICHT": 94,
+   "NACHWEISPFLICHT": 130,
+   "EVALUIERUNGSPFLICHT": 4
+  },
+  "reporting": 320,
+  "documentation": 94,
+  "types": 6,
+  "others": 331,
+  "clusters": 48,
+  "clustered": 203,
+  "waiting": 47,
+  "priced": 1,
+  "pricedDuties": 2,
+  "options": 3,
+  "target": 107,
+  "docTarget": 47,
+  "businesses": 22217,
+  "perYear": 12,
+  "minutes": 10,
+  "mergedMinutes": 12,
+  "wage": 38.6,
+  "adminWage": 44.4,
+  "material": 0.5,
+  "adminMinutes": 2,
+  "oneOff": 250000,
+  "casesEach": 266604,
+  "reportCost": 1848454.4000000001,
+  "cases": 533208,
+  "clusterCost": 3696908.8000000003,
+  "sharedCount": 4,
+  "merge": 1505423.9200000004,
+  "register": 1453880.4800000002,
+  "registerBusinesses": 1848454.4000000001,
+  "registerAdmin": 394573.92,
+  "stake": 1505423.9200000004,
+  "outcome": {
+   "merge": {
+    "option": "O-C-046-merge",
+    "relief": 1505423.9200000004,
+    "reporting": {
+     "removed": 1,
+     "total": 320
+    },
+    "documentation": {
+     "removed": 0,
+     "total": 94
+    },
+    "dossier": {
+     "option": "O-C-046-merge",
+     "reason": "Z1",
+     "sections": [
+      "§ 11 HdlDlStatG",
+      "§ 9 ProdGewStatG"
+     ]
+    },
+    "kept": []
+   },
+   "register_retrieval": {
+    "option": "O-C-046-register_retrieval",
+    "relief": 1453880.4800000002,
+    "reporting": {
+     "removed": 1,
+     "total": 320
+    },
+    "documentation": {
+     "removed": 0,
+     "total": 94
+    },
+    "dossier": {
+     "option": "O-C-046-register_retrieval",
+     "reason": "Z2",
+     "sections": [
+      "§ 11 HdlDlStatG",
+      "§ 9 ProdGewStatG"
+     ]
+    },
+    "kept": []
+   },
+   "keep": {
+    "option": "O-C-046-keep",
+    "relief": 0,
+    "reporting": {
+     "removed": 0,
+     "total": 320
+    },
+    "documentation": {
+     "removed": 0,
+     "total": 94
+    },
+    "dossier": null,
+    "kept": [
+     {
+      "duty": "D-hdldlstatg-p11-1",
+      "reason": "A3"
+     },
+     {
+      "duty": "D-prodgewstatg-p9-1",
+      "reason": "A3"
+     }
+    ]
+   }
+  }
+ },
+ "data": {
+  "data/story.js": "23146ad5d0548c87af767d63f598dcc5d8b7b96264ae28b0cf5a45ea4cae4e7c",
+  "data/inventory.js": "6514ada7f5a8c214d6c6a3eafc869ff52a55e7d5a4e71ed13968d7f0d723184c"
+ },
+ "pages": {
+  "en": {
+   "steps": [
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Overlaps",
+      "value": "203 of 745",
+      "note": "to check, not to cut"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Relief at stake a year",
+      "value": "up to €1.51m",
+      "note": "assumed: 22,217 file both"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Reporting duties cut",
+      "value": "0 of 107",
+      "note": "target: a third of 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Overlaps",
+      "value": "203 of 745",
+      "note": "to check, not to cut"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Relief at stake a year",
+      "value": "up to €1.51m",
+      "note": "assumed: 22,217 file both"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Reporting duties cut",
+      "value": "0 of 107",
+      "note": "target: a third of 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Overlaps",
+      "value": "203 of 745",
+      "note": "to check, not to cut"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Relief at stake a year",
+      "value": "up to €1.51m",
+      "note": "assumed: 22,217 file both"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Reporting duties cut",
+      "value": "0 of 107",
+      "note": "target: a third of 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Overlaps",
+      "value": "203 of 745",
+      "note": "to check, not to cut"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Relief at stake a year",
+      "value": "up to €1.51m",
+      "note": "assumed: 22,217 file both"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Reporting duties cut",
+      "value": "0 of 107",
+      "note": "target: a third of 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Overlaps",
+      "value": "203 of 745",
+      "note": "to check, not to cut"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Relief at stake a year",
+      "value": "up to €1.51m",
+      "note": "assumed: 22,217 file both"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Reporting duties cut",
+      "value": "0 of 107",
+      "note": "target: a third of 320"
+     }
+    ]
+   ],
+   "decisions": {
+    "merge": {
+     "kpis": [
+      {
+       "kpi": "Overlaps",
+       "label": "Overlaps",
+       "value": "203 of 745",
+       "note": "to check, not to cut"
+      },
+      {
+       "kpi": "Relief at stake a year",
+       "label": "Relief at stake a year",
+       "value": "€0",
+       "note": "up to €1.51m approved"
+      },
+      {
+       "kpi": "Reporting duties cut",
+       "label": "Reporting duties cut",
+       "value": "1 of 107",
+       "note": "target: a third of 320"
+      }
+     ],
+     "outcome": "The two reports become one. That cuts one reporting duty: 1 of the 107 (a third of 320)."
+    },
+    "register_retrieval": {
+     "kpis": [
+      {
+       "kpi": "Overlaps",
+       "label": "Overlaps",
+       "value": "203 of 745",
+       "note": "to check, not to cut"
+      },
+      {
+       "kpi": "Relief at stake a year",
+       "label": "Relief at stake a year",
+       "value": "€0",
+       "note": "up to €1.45m approved"
+      },
+      {
+       "kpi": "Reporting duties cut",
+       "label": "Reporting duties cut",
+       "value": "1 of 107",
+       "note": "target: a third of 320"
+      }
+     ],
+     "outcome": "Businesses save €1.85m a year, the administration spends €0.39m on the lookups, plus €250,000 once to connect the register. That cuts one reporting duty: 1 of the 107 (a third of 320)."
+    },
+    "keep": {
+     "kpis": [
+      {
+       "kpi": "Overlaps",
+       "label": "Overlaps",
+       "value": "203 of 745",
+       "note": "to check, not to cut"
+      },
+      {
+       "kpi": "Relief at stake a year",
+       "label": "Relief at stake a year",
+       "value": "€0",
+       "note": "kept with a reason"
+      },
+      {
+       "kpi": "Reporting duties cut",
+       "label": "Reporting duties cut",
+       "value": "0 of 107",
+       "note": "target: a third of 320"
+      }
+     ],
+     "outcome": "No relief and no cost to implement. Keeping is a decision too: under the government's key points, reporting duties without a reason are to lapse on 1 January 2028."
+    }
+   }
+  },
+  "de": {
+   "steps": [
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Überschneidungen",
+      "value": "203 von 745",
+      "note": "Prüfkandidaten, keine Streichliste"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Offene Entlastung pro Jahr",
+      "value": "bis zu 1,51 Mio. €",
+      "note": "Annahme: 22.217 melden doppelt"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Gestrichene Berichtspflichten",
+      "value": "0 von 107",
+      "note": "Ziel: ein Drittel von 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Überschneidungen",
+      "value": "203 von 745",
+      "note": "Prüfkandidaten, keine Streichliste"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Offene Entlastung pro Jahr",
+      "value": "bis zu 1,51 Mio. €",
+      "note": "Annahme: 22.217 melden doppelt"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Gestrichene Berichtspflichten",
+      "value": "0 von 107",
+      "note": "Ziel: ein Drittel von 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Überschneidungen",
+      "value": "203 von 745",
+      "note": "Prüfkandidaten, keine Streichliste"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Offene Entlastung pro Jahr",
+      "value": "bis zu 1,51 Mio. €",
+      "note": "Annahme: 22.217 melden doppelt"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Gestrichene Berichtspflichten",
+      "value": "0 von 107",
+      "note": "Ziel: ein Drittel von 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Überschneidungen",
+      "value": "203 von 745",
+      "note": "Prüfkandidaten, keine Streichliste"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Offene Entlastung pro Jahr",
+      "value": "bis zu 1,51 Mio. €",
+      "note": "Annahme: 22.217 melden doppelt"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Gestrichene Berichtspflichten",
+      "value": "0 von 107",
+      "note": "Ziel: ein Drittel von 320"
+     }
+    ],
+    [
+     {
+      "kpi": "Overlaps",
+      "label": "Überschneidungen",
+      "value": "203 von 745",
+      "note": "Prüfkandidaten, keine Streichliste"
+     },
+     {
+      "kpi": "Relief at stake a year",
+      "label": "Offene Entlastung pro Jahr",
+      "value": "bis zu 1,51 Mio. €",
+      "note": "Annahme: 22.217 melden doppelt"
+     },
+     {
+      "kpi": "Reporting duties cut",
+      "label": "Gestrichene Berichtspflichten",
+      "value": "0 von 107",
+      "note": "Ziel: ein Drittel von 320"
+     }
+    ]
+   ],
+   "decisions": {
+    "merge": {
+     "kpis": [
+      {
+       "kpi": "Overlaps",
+       "label": "Überschneidungen",
+       "value": "203 von 745",
+       "note": "Prüfkandidaten, keine Streichliste"
+      },
+      {
+       "kpi": "Relief at stake a year",
+       "label": "Offene Entlastung pro Jahr",
+       "value": "0 €",
+       "note": "bis zu 1,51 Mio. € freigegeben"
+      },
+      {
+       "kpi": "Reporting duties cut",
+       "label": "Gestrichene Berichtspflichten",
+       "value": "1 von 107",
+       "note": "Ziel: ein Drittel von 320"
+      }
+     ],
+     "outcome": "Aus zwei Meldungen wird eine. Das streicht eine Berichtspflicht: 1 der 107 (ein Drittel von 320)."
+    },
+    "register_retrieval": {
+     "kpis": [
+      {
+       "kpi": "Overlaps",
+       "label": "Überschneidungen",
+       "value": "203 von 745",
+       "note": "Prüfkandidaten, keine Streichliste"
+      },
+      {
+       "kpi": "Relief at stake a year",
+       "label": "Offene Entlastung pro Jahr",
+       "value": "0 €",
+       "note": "bis zu 1,45 Mio. € freigegeben"
+      },
+      {
+       "kpi": "Reporting duties cut",
+       "label": "Gestrichene Berichtspflichten",
+       "value": "1 von 107",
+       "note": "Ziel: ein Drittel von 320"
+      }
+     ],
+     "outcome": "Die Betriebe sparen 1,85 Mio. € im Jahr, die Verwaltung wendet für die Abrufe 0,39 Mio. € auf, dazu einmalig 250.000 € für die Anbindung. Das streicht eine Berichtspflicht: 1 der 107 (ein Drittel von 320)."
+    },
+    "keep": {
+     "kpis": [
+      {
+       "kpi": "Overlaps",
+       "label": "Überschneidungen",
+       "value": "203 von 745",
+       "note": "Prüfkandidaten, keine Streichliste"
+      },
+      {
+       "kpi": "Relief at stake a year",
+       "label": "Offene Entlastung pro Jahr",
+       "value": "0 €",
+       "note": "begründet behalten"
+      },
+      {
+       "kpi": "Reporting duties cut",
+       "label": "Gestrichene Berichtspflichten",
+       "value": "0 von 107",
+       "note": "Ziel: ein Drittel von 320"
+      }
+     ],
+     "outcome": "Keine Entlastung und keine Umsetzungskosten. Auch Beibehalten ist eine Entscheidung: Nach den Eckpunkten der Bundesregierung sollen Berichtspflichten ohne Begründung zum 1. Januar 2028 entfallen."
+    }
+   }
+  }
+ }
+}

@@ -141,7 +141,11 @@ const tile = (id) => {
   const m = html.match(new RegExp(`<button\\b[^>]*id="${id}"[^>]*>([\\s\\S]*?)</button>`));
   if (!m) return null;
   const part = (cls) => (m[1].match(new RegExp(`class="${cls}"[^>]*>([^<]*)<`)) || [])[1];
-  return [part("vc-stat__label"), `${part("kpi-pre") ? `${part("kpi-pre")} ` : ""}${part("kpi-main")}${part("kpi-of") || ""}`, part("vc-stat__note kpi-note")].map((x) => (x || "").replace(/&nbsp;/g, " "));
+  // The value as Vici 2.0 writes it: the number between its units (vc-stat__unit--before, vc-stat__unit), the
+  // old value struck through (s.vc-stat__was) left out.
+  const value = (m[1].match(/class="vc-stat__value">([\s\S]*?)<\/span>\s*<span class="vc-stat__note/) || [])[1] || "";
+  const said = value.replace(/<s\b[^>]*>[\s\S]*?<\/s>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return [part("vc-stat__label"), said, part("vc-stat__note kpi-note")].map((x) => (x || "").replace(/&nbsp;/g, " "));
 };
 const first = S.kpisAt(F, 0, null);
 const want = [
@@ -153,7 +157,10 @@ check(want.every(([id, ...vals]) => JSON.stringify(tile(id)) === JSON.stringify(
 check(want.some(([, , value]) => /[1-9]/.test(value.split(/ of /)[0])), "page: not every key figure starts at zero");
 const kpiNames = [...html.matchAll(/data-vc-kpi="([^"]+)" data-vc-kpi-de="([^"]+)"/g)].map((m) => [m[1], m[2]]);
 check(JSON.stringify(kpiNames) === JSON.stringify([[en.kpi.twice.label, de.kpi.twice.label], [en.kpi.stake.label, de.kpi.stake.label], [en.kpi.cut.label, de.kpi.cut.label]]), `page: the key figures carry their names in both languages (${kpiNames.map((x) => x.join(" / ")).join(", ")})`);
-check(html.includes(`<h2 class="story-title" id="story-title">${en.steps.target.title}</h2>`) && html.includes(`<p class="stage-meta" id="stage-meta">${S.asText(en.evidence.meta)}</p>`) && html.includes(`<h2 id="stage-title">${S.asText(en.evidence.stage)}</h2>`), "page: the first step's title and the law map's heading are written in as js/story.js words them");
+// Vici 2.0: the step's title is the claim, its figure in a mark; the chain of terms heads the law map, whose
+// source line carries the date of the texts.
+const claim = (html.match(/<h1 class="vc-claim" id="story-title">([\s\S]*?)<\/h1>/) || [])[1] || "";
+check(claim.replace(/<[^>]+>/g, "") === en.steps.target.title && claim.includes(`<mark>${en.steps.target.mark}</mark>`) && html.includes(`<p class="vc-exhibit__source" id="stage-meta">${en.screen.stageSource}</p>`) && html.includes(`<p class="chain" id="stage-title">${S.asText(en.evidence.stage)}</p>`), "page: the first step's claim with its figure marked, the law map's chain of terms and its source line are written in as js/story.js words them");
 
 // Every sentence the steps say, in both languages, is whole: no hole where a figure belongs.
 const strings = (x) => (typeof x === "string" ? [x] : typeof x === "function" ? [] : x && typeof x === "object" ? Object.values(x).flatMap(strings) : []);
