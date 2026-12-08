@@ -3,14 +3,14 @@
 //             another site; a first visit in a German browser opens in English with the English guide
 //   steps     each of the five steps by click, by key (1 to 5, arrows, Home) and by address (?step=):
 //             its title, the step button marked current, the address following
-//   play      the bar under the story says what the page waits for ("Your turn: …") and its button,
-//             which names where it leads ("Next: Reading"), runs the agent to that step and stops there;
-//             while the agent works the bar says so and the button pauses; from "Pricing" it goes
-//             straight to the decision, where the decision's own bar asks instead and the focus moves to
-//             the story, not to an option; the same in German; the button the page waits for carries
-//             Vici's vc-attention at once, loses it while the agent works and gets it back a few seconds
-//             after a Pause; a double click doesn't pause what it started; the person's step has a merlot
-//             marker
+//   play      Vici's decision bar says what the page waits for ("Your turn …") and its button, which
+//             names where it leads ("Next: Reading"), goes there at once and the page waits; on arriving
+//             at Reading the map replays the reading inside the step and stops at its end, never moving
+//             the step; Next during the replay goes on; there is no Play, Pause or pause icon; from
+//             "Pricing" it goes to the decision, where the decision's own bar asks instead and the focus
+//             moves to the story, not to an option; the same in German; the button the page waits for
+//             carries Vici's vc-attention on every step; with reduced motion there is no replay; the
+//             person's step has a merlot marker
 //   kpis      the three key figures (data-vc-kpi), top right, answering first with the values
 //             js/story.js computes at every step, before and after each decision
 //   decide    the decision weighs the options the same (A4c): they are a group of radios with none chosen,
@@ -71,15 +71,18 @@ const view = (page) => page.evaluate(() => {
     const el = document.getElementById(id);
     const of = el.querySelector(".kpi-of");
     const was = el.querySelector(".vc-stat__was");
-    return { label: el.querySelector(".vc-stat__label").textContent, value: el.querySelector(".kpi-main").textContent + (of && !of.hidden ? of.textContent : ""), was: was && !was.hidden ? was.textContent : null, note: el.querySelector(".kpi-note").textContent };
+    // Vici 2.0: the number stands between its units (vc-stat__unit--before, vc-stat__unit); Vici.figure may wrap it in a mark.
+    const value = el.querySelector(".vc-stat__value");
+    const number = [...value.childNodes].filter((n) => !(n.nodeType === 1 && /vc-stat__(unit|was)/.test(n.className))).map((n) => n.textContent).join("").trim();
+    return { label: el.querySelector(".vc-stat__label").textContent, value: number + (of && !of.hidden ? ` ${of.textContent.trim()}` : ""), was: was && !was.hidden ? was.textContent : null, note: el.querySelector(".kpi-note").textContent };
   };
   return {
-    index: dr.state.index, playing: dr.state.playing, decision: dr.state.decision, p: dr.state.p,
+    index: dr.state.index, playing: Boolean(dr.state.replay), decision: dr.state.decision, p: dr.state.replay ? dr.state.replay.p : 0,
     step: new URL(location.href).searchParams.get("step"), lang: document.documentElement.lang,
     current: [...document.querySelectorAll("#steps .vc-step__button")].findIndex((b) => b.getAttribute("aria-current") === "step"),
     title: document.getElementById("story-title").textContent,
     twice: tile("kpi-twice"), stake: tile("kpi-stake"), cut: tile("kpi-cut"),
-    play: document.querySelector("#play .play-text").textContent,
+    play: document.querySelector("#play .next-text").textContent,
     ask: (() => {
       const bar = document.getElementById("ask");
       return { hidden: bar.hidden, state: bar.dataset.state, lead: document.getElementById("ask-lead").textContent, what: document.getElementById("ask-what").textContent, attention: document.getElementById("play").classList.contains("vc-attention") };
@@ -145,7 +148,11 @@ try {
     check(direct.every(Boolean), "steps: ?step= opens each step with its key figures");
   }
 
-  // ---- play ------------------------------------------------------------------------------------------
+  // ---- play: Next, and nothing moves by itself ------------------------------------------------------------
+  // Vici 2.0 (3.0.0): the bar's button goes to the next step at once and the page waits there; there is no
+  // Pause, since nothing runs on to pause. On arriving at Reading or Matching the law map replays the agent's
+  // work of the step before and stops at the end of the step. This case replaces 2.3.0's checks of the walk
+  // that ran to the next step by itself (working bar, Pause, resume, double click), case for case.
   if (wanted("play")) {
     // What the bar asks at each step, as the brief words it; the button is named after the next step.
     const ASKS = {
@@ -154,8 +161,8 @@ try {
     };
     // E2: the steps are named with nouns.
     const NEXT = { en: ["Next: Reading", "Next: Matching", "Next: Pricing", "Next: Decision"], de: ["Weiter: Erfassung", "Weiter: Abgleich", "Weiter: Bepreisung", "Weiter: Entscheidung"] };
-    const LEAD = { en: "Your turn:", de: "Sie sind dran:" };
-    const DECISION = { en: `Your turn: ${COPY.en["decide.ask"]}`, de: `Sie sind dran: ${COPY.de["decide.ask"]}` };
+    const LEAD = { en: "Your turn", de: "Sie sind dran" };
+    const DECISION = { en: `Your turn ${COPY.en["decide.ask"]}`, de: `Sie sind dran ${COPY.de["decide.ask"]}` };
     for (const lang of ["en", "de"]) {
       const { page, ctx, errors } = await open(`?guide=0&speed=20&lang=${lang}`);
       const visits = [];
@@ -164,12 +171,12 @@ try {
         const v = await view(page);
         asked.push(!v.ask.hidden && v.ask.lead === LEAD[lang] && v.ask.what === ASKS[lang][i] && v.play === NEXT[lang][i] && v.ask.attention === true && v.decisionAsk === null);
         await page.click("#play");
-        if (i < 3) await page.waitForFunction((n) => window.dutyRadar.state.index === n && !window.dutyRadar.state.playing, i + 1, { timeout: 5000 });
         visits.push((await view(page)).index);
+        await page.waitForFunction(() => !window.dutyRadar.state.replay, null, { timeout: 5000 });
       }
       const last = await view(page);
       check(asked.every(Boolean), `play: ${lang.toUpperCase()}: at each of the first four steps the bar says "${LEAD[lang]}" and what to do, and its button names where it leads (${asked.map((a) => (a ? "✓" : "✗")).join("")})`);
-      check(visits.join() === "1,2,3,4" && last.index === 4 && !last.playing && last.ask.hidden && last.decisionAsk === DECISION[lang] && last.focus === "story", `play: ${lang.toUpperCase()}: the button stops at each step (${visits.join(", ")}) and goes straight from the fourth to the decision, where the decision's own bar asks "${last.decisionAsk}" and the focus moves to the story (${last.focus || "nothing"}), not to an option`);
+      check(visits.join() === "1,2,3,4" && last.index === 4 && !last.playing && last.ask.hidden && last.decisionAsk === DECISION[lang] && last.focus === "story", `play: ${lang.toUpperCase()}: the button goes to the next step at once (${visits.join(", ")}) and from the fourth to the decision, where the decision's own bar asks "${last.decisionAsk}" and the focus moves to the story (${last.focus || "nothing"}), not to an option`);
       await page.keyboard.press(" ");
       await page.waitForTimeout(150);
       const spaced = await view(page);
@@ -177,50 +184,51 @@ try {
       check(!errors.length, `play: ${lang.toUpperCase()}: no console error`);
       await ctx.close();
     }
-    // Pause while the agent reads, at normal speed.
+    // At normal speed: Next goes to Reading at once, the map replays the reading inside the step, ends with every
+    // law read and waits; the step never changes by itself.
     const { page: p2, ctx: c2, errors } = await open("?guide=0");
     await p2.click("#play");
-    await p2.waitForTimeout(1500);
+    const arrived = await view(p2);
+    await p2.waitForTimeout(1200);
     const working = await view(p2);
-    check(working.playing && working.ask.lead === "The agent is at work." && working.ask.what === "" && working.play === "Pause" && working.ask.attention === false, `play: while the agent reads, the bar says "${working.ask.lead}" and its button reads ${working.play}, without drawing the eye`);
-    await p2.waitForTimeout(2000);
+    check(arrived.index === 1 && working.index === 1 && working.playing && working.read > 0 && working.read < F.laws && working.play === "Next: Matching" && working.ask.lead === "Your turn" && working.ask.attention === true, `play: Next goes to Reading at once (step ${arrived.index + 1}); while the map replays the reading (${working.read} of ${F.laws} laws read) the bar already asks for the next step`);
+    await p2.waitForTimeout(2600);
+    const ended = await view(p2);
+    await p2.waitForTimeout(5000);
+    const later = await view(p2);
+    check(!ended.playing && ended.index === 1 && ended.read === F.laws && later.index === 1 && later.read === F.laws && !later.playing && later.title === ended.title, `play: the replay stops at the end of the step with all ${F.laws} laws read, and the page stays on Reading (${later.index + 1})`);
+    await p2.evaluate(() => window.dutyRadar.goTo(0));
     await p2.click("#play");
-    const paused = await view(p2);
-    await p2.waitForTimeout(800);
-    const still = await view(p2);
-    const midway = paused.read;
-    check(!paused.playing && paused.index === 0 && paused.p > 0.2 && paused.p < 0.8 && midway > 0 && midway < F.laws && still.p === paused.p && still.read === midway && paused.play === "Next: Reading" && paused.ask.lead === "Your turn:", `play: Pause holds the reading at ${Math.round(paused.p * 100)} % with ${midway} of ${F.laws} laws read, and the bar asks again`);
+    await p2.waitForTimeout(400);
     await p2.click("#play");
-    await p2.waitForTimeout(600);
-    check((await view(p2)).p > paused.p, "play: the button resumes where Pause left off");
-    check(!errors.length, "play: no console error while playing");
+    const skipped = await view(p2);
+    check(skipped.index === 2, `play: Next during the replay goes on to Matching (step ${skipped.index + 1}) instead of pausing`);
+    const noPause = await p2.evaluate(() => !document.querySelector(".vc-icon--pause") && ![...document.querySelectorAll("button")].some((b) => /^(pause|play|resume)$/i.test(b.textContent.trim())));
+    check(noPause, "play: no Play, Pause or Resume button and no pause icon anywhere on the page");
+    check(!errors.length, "play: no console error while the map replays");
     await c2.close();
-    // vc-attention: the button the page waits for draws the eye at once, three pulses and then a frame;
-    // it goes while the agent works, and after a Pause it comes back a few quiet seconds later. A double
-    // click doesn't pause what it just started.
+    // vc-attention: the button the page waits for draws the eye at once, Vici 2.0's outline closing in and
+    // then staying, on every step it waits on.
     const { page: p3, ctx: c3 } = await open("?guide=0");
-    const ring = () => p3.evaluate(() => { const b = document.getElementById("play"); const cs = getComputedStyle(b); return { on: b.classList.contains("vc-attention"), animation: cs.animationName, frame: cs.boxShadow !== "none" }; });
+    const ring = () => p3.evaluate(() => { const b = document.getElementById("play"); const cs = getComputedStyle(b); return { on: b.classList.contains("vc-attention"), animation: cs.animationName, frame: cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 }; });
     const atOnce = await ring();
     await p3.click("#play");
-    await p3.waitForTimeout(800);
-    const busy = await ring();
-    await p3.click("#play");
-    const pausedRing = await ring();
-    await p3.waitForTimeout(4600);
-    const back = await ring();
-    check(atOnce.on && atOnce.animation === "vc-attention" && atOnce.frame && !busy.on && !pausedRing.on && back.on && back.frame, `play: vc-attention at once where the page waits (${atOnce.animation}), not while the agent works, back ${back.on ? "a few seconds" : "never"} after a Pause`);
+    await p3.waitForTimeout(200);
+    const next = await ring();
+    check(atOnce.on && atOnce.animation === "vc-attention" && atOnce.frame && next.on, `play: vc-attention at once where the page waits (${atOnce.animation}), and again on the next step`);
     await p3.dblclick("#play");
     await p3.waitForTimeout(300);
-    check((await view(p3)).playing, "play: a double click on the button starts the agent and doesn't pause it at once");
+    check((await view(p3)).index === 3, "play: a double click goes two steps on, as two clicks do, and nothing else");
     await p3.evaluate(() => window.dutyRadar.goTo(0));
     await p3.emulateMedia({ reducedMotion: "reduce" });
-    await p3.evaluate(() => window.dutyRadar.goTo(1));
-    await p3.waitForTimeout(300);
+    await p3.click("#play");
+    await p3.waitForTimeout(100);
     const quiet = await ring();
-    check(quiet.on && quiet.frame, "play: with reduced motion the button keeps its ring as a still frame");
+    const still = await view(p3);
+    check(quiet.on && quiet.frame && !still.playing && still.read === F.laws, "play: with reduced motion the button keeps its ring as a still frame and the map shows the step's end state at once, without a replay");
     const marker = await p3.evaluate(() => {
-      const color = (sel) => getComputedStyle(document.querySelector(sel), "::before").backgroundColor;
-      return { person: color('#steps [data-step="decide"] .vc-step__marker'), other: color('#steps [data-step="prices"] .vc-step__marker'), accent: getComputedStyle(document.documentElement).getPropertyValue("--vc-accent-text").trim() };
+      const color = (sel) => getComputedStyle(document.querySelector(sel)).color;
+      return { person: color('#steps [data-step="decide"] .vc-step__marker'), other: color('#steps [data-step="prices"] .vc-step__marker') };
     });
     check(marker.person !== marker.other, `play: the person's step has a marker of its own colour (${marker.person}, the others ${marker.other})`);
     await c3.close();
@@ -237,8 +245,9 @@ try {
         if (!tilesMatch(v, expected(lang, i))) wrong.push(`${id}: ${show(v)}`);
       }
       check(!wrong.length, `kpis: ${lang.toUpperCase()}, the three key figures at each step${wrong.length ? `; wrong: ${wrong.join(" | ")}` : ""}`);
-      const where = await page.evaluate(() => [...document.querySelectorAll("[data-vc-kpi]")].map((el) => { const r = el.getBoundingClientRect(); return { name: el.dataset.vcKpi, top: r.top, left: r.left, right: r.right }; }));
-      check(where.length === 3 && where.every((t) => t.top < 40 && t.left > 1920 * 0.55) && where.map((t) => t.name).join() === "Overlaps,Relief at stake a year,Reporting duties cut", `kpis: ${lang.toUpperCase()}, the three tiles marked data-vc-kpi sit top right (${where.map((t) => `${t.name} at ${Math.round(t.left)} px`).join(", ")})`);
+      // Vici 2.0: the key figures stand at the top right of the screen's head, beside the claim, under the band.
+      const where = await page.evaluate(() => { const band = document.querySelector(".vc-header").getBoundingClientRect().bottom; return [...document.querySelectorAll("[data-vc-kpi]")].map((el) => { const r = el.getBoundingClientRect(); return { name: el.dataset.vcKpi, top: r.top - band, left: r.left, right: r.right }; }); });
+      check(where.length === 3 && where.every((t) => t.top >= 0 && t.top < 40 && t.left > 1920 * 0.55) && where.map((t) => t.name).join() === "Overlaps,Relief at stake a year,Reporting duties cut", `kpis: ${lang.toUpperCase()}, the three tiles marked data-vc-kpi sit top right (${where.map((t) => `${t.name} at ${Math.round(t.left)} px`).join(", ")})`);
       await ctx.close();
     }
   }
@@ -252,7 +261,7 @@ try {
       const choice0 = await page.evaluate(() => {
         const radios = [...document.querySelectorAll('#evidence .opts-group[role="radiogroup"] input[type="radio"][name="choice"]')];
         const rows = radios.map((r) => r.closest(".opt"));
-        const bar = [...document.querySelectorAll("#decision button")];
+        const bar = [...document.querySelectorAll("#decision-bar button")];
         return {
           values: radios.map((r) => r.value).join(), checked: radios.filter((r) => r.checked).length, shown: radios.every((r) => r.closest("label").getClientRects().length > 0),
           alike: new Set(rows.map((li) => `${li.className}|${getComputedStyle(li).backgroundColor}|${getComputedStyle(li.querySelector(".opt-name")).fontWeight}`)).size === 1,
@@ -325,15 +334,15 @@ try {
     await page.goto(`${server.base}?guide=0&lang=en`);
     await page.waitForFunction(() => document.documentElement.dataset.boot === "ready");
     check((await view(page)).lang === "en-GB", "language: ?lang=en wins over the stored German");
-    // Switching while the agent works.
+    // Switching while the map replays the reading.
     await page.click('#steps [data-step="target"] button');
     await page.click("#play");
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1200);
     await page.click('.lang-option[data-lang="de"]');
     const mid = await view(page);
-    await page.waitForFunction(() => window.dutyRadar.state.index === 1 && !window.dutyRadar.state.playing, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.dutyRadar.state.index === 1 && !window.dutyRadar.state.replay, null, { timeout: 15000 });
     const arrived = await view(page);
-    check(mid.playing && mid.twice.label === W.de.kpi.twice.label && mid.ask.lead === "Der Agent arbeitet." && mid.play === "Pause" && arrived.title === W.de.steps.reads.title && arrived.ask.what === "Sehen Sie, welche Pflichten sich in ihren Angaben überschneiden." && tilesMatch(arrived, expected("de", 1)), "language: switching to German while the agent reads keeps it working, the bar says so in German, and it arrives in German");
+    check(mid.playing && mid.index === 1 && mid.twice.label === W.de.kpi.twice.label && mid.ask.lead === "Sie sind dran" && mid.play === "Weiter: Abgleich" && arrived.index === 1 && arrived.title === W.de.steps.reads.title && arrived.ask.what === "Sehen Sie, welche Pflichten sich in ihren Angaben überschneiden." && tilesMatch(arrived, expected("de", 1)), "language: switching to German while the map replays the reading keeps the replay, the bar asks in German, and the step ends in German");
     check(!errors.length, `language: no console error${errors.length ? `; ${errors.join("; ")}` : ""}`);
     await ctx.close();
   }
@@ -390,7 +399,7 @@ try {
     // heads, as the browser lays it out, and the gap between the two column heads of each half of the map.
     const lines = (page) => page.evaluate(() => {
       const out = [];
-      for (const sel of [".app-header", ".player", ".lawmap-head"]) for (const root of document.querySelectorAll(sel)) {
+      for (const sel of [".vc-header", ".vc-screen__head", ".lawmap-head"]) for (const root of document.querySelectorAll(sel)) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(), k = 0; n; n = walker.nextNode(), k += 1) {
           const el = n.parentElement;
@@ -399,7 +408,9 @@ try {
           if (cs.visibility !== "visible" || Number(cs.opacity) === 0) continue;
           const range = document.createRange();
           range.selectNodeContents(n);
-          for (const b of range.getClientRects()) if (b.width > 0.5 && b.height > 0.5) out.push({ node: `${sel}#${k}`, who: `${n.textContent.trim().slice(0, 18)}`, l: b.left, r: b.right, t: b.top, b: b.bottom });
+          // A text box runs from the font's ascent to its descent, past the line where Vici sets a tight leading
+          // (the claim, a key figure's number): what counts is the middle 70 % of it, where the letters are.
+          for (const b of range.getClientRects()) if (b.width > 0.5 && b.height > 0.5) out.push({ node: `${sel}#${k}`, who: `${n.textContent.trim().slice(0, 18)}`, l: b.left, r: b.right, t: b.top + b.height * 0.15, b: b.bottom - b.height * 0.15 });
         }
       }
       const gaps = [...document.querySelectorAll(".lawmap-head")].map((h) => Math.round((h.querySelector(".h-twice").getBoundingClientRect().left - h.querySelector(".h-duties").getBoundingClientRect().right) * 10) / 10);
@@ -449,30 +460,38 @@ try {
     const measure = (page) => page.evaluate(() => {
       const se = document.scrollingElement;
       const over = (el) => el && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
-      const cut = [...document.querySelectorAll(".law-name, .law-duties, .law-twice, .topic-name, .kpi .vc-stat__label, .kpi-value, .kpi-note, .vc-step__label, .opt-name, .opt-value, .brand-name")].filter((el) => el.getClientRects().length && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.trim().slice(0, 24));
+      const cut = [...document.querySelectorAll(".law-name, .law-duties, .law-twice, .topic-name, .kpi .vc-stat__label, .kpi .vc-stat__value, .kpi-note, .vc-step__label, .opt-name, .opt-value, .brand-name")].filter((el) => el.getClientRects().length && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent.trim().slice(0, 24));
       const lawOut = [...document.querySelectorAll("#lawmap button.law")].filter((li) => { const r = li.getBoundingClientRect(); const a = li.querySelector(".law-duties").getBoundingClientRect(); return a.right > r.right + 0.5 || a.bottom > r.bottom + 0.5; }).map((li) => li.dataset.id);
+      // Vici 2.0: each exhibit scrolls on its own; the band, the claim, the key figures, the bar and the byline
+      // stay on the screen. What must show without scrolling: every law of the map (the legend and the source
+      // line may scroll), and at the decision every option and the decision's button.
       const story = document.getElementById("story").getBoundingClientRect();
-      const buttons = [...document.querySelectorAll('#decide, #evidence input[name="choice"]')].filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect());
-      const hidden = buttons.filter((r) => r.bottom > story.bottom + 0.5 || r.top < story.top).length;
-      // The bar that asks, whichever shows, sits inside the story and on the screen.
+      const stage = document.querySelector(".stage").getBoundingClientRect();
+      const lawsCut = [...document.querySelectorAll("#lawmap button.law")].filter((li) => { const r = li.getBoundingClientRect(); return r.bottom > stage.bottom + 0.5 || r.top < stage.top - 0.5; }).length;
+      // The options sit in the story exhibit and must show inside it; the button that records sits in the bar
+      // and must show inside the window.
+      const turn = document.getElementById("turn").getBoundingClientRect();
+      const options = [...document.querySelectorAll('#evidence input[name="choice"]')].filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect());
+      const record = [...document.querySelectorAll("#decide")].filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect());
+      const hidden = options.filter((r) => r.bottom > Math.min(story.bottom, turn.top) + 0.5 || r.top < story.top).length
+        + record.filter((r) => r.bottom > Math.min(innerHeight, turn.bottom) + 0.5 || r.top < turn.top - 0.5).length;
       const bar = ["ask", "decision-bar"].map((id) => document.getElementById(id)).find((el) => el.getClientRects().length);
       const b = bar && bar.getBoundingClientRect();
-      const askOut = Boolean(b) && (b.bottom > story.bottom + 0.5 || b.top < story.top - 0.5 || b.bottom > innerHeight + 0.5);
+      const askOut = Boolean(b) && (b.bottom > innerHeight + 0.5 || b.top < story.bottom - 0.5);
       // At the decision every option shows in full above the bar that asks for it (Vici: the bar never
       // covers what it asks about).
-      const covered = bar && bar.id === "decision-bar" ? [...document.querySelectorAll(".opt")].filter((el) => el.getBoundingClientRect().bottom > b.top + 0.5 || el.getBoundingClientRect().top < story.top).length : 0;
+      const covered = bar && bar.id === "decision-bar" ? [...document.querySelectorAll(".opt")].filter((el) => el.getBoundingClientRect().bottom > Math.min(story.bottom, b.top) + 0.5 || el.getBoundingClientRect().top < story.top).length : 0;
       const done = bar && bar.id === "ask" && bar.dataset.state === "done";
-      const range = document.createRange(); range.selectNodeContents(document.querySelector(".strip-note")); const note = range.getBoundingClientRect();
-      const by = document.querySelector(".app-strip .vc-byline").getBoundingClientRect();
-      const footerOverlap = note.right > by.left + 0.5 && by.right > note.left + 0.5 && note.bottom > by.top + 0.5 && by.bottom > note.top + 0.5;
-      // One header row: the brand, the buttons and the key figures side by side, and the buttons on one line.
-      const parts = [".brand", ".header-actions", ".kpis"].map((sel) => document.querySelector(sel).getBoundingClientRect());
-      const mids = [...document.querySelector(".header-actions").children].filter((c) => c.getClientRects().length).map((c) => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; });
+      const by = document.querySelector(".vc-screen__foot .vc-byline").getBoundingClientRect();
+      const fn = document.querySelector(".foot-note").getBoundingClientRect();
+      const footerOverlap = by.bottom > innerHeight + 0.5 || (fn.right > by.left + 0.5 && by.right > fn.left + 0.5 && fn.bottom > by.top + 0.5 && by.bottom > fn.top + 0.5);
+      // One band: the name, the steps and the buttons side by side, and the buttons on one line.
+      const parts = [".vc-header__brand", ".vc-stepper", ".vc-header__actions"].map((sel) => document.querySelector(sel).getBoundingClientRect());
+      const mids = [...document.querySelector(".vc-header__actions").children].filter((c) => c.getClientRects().length).map((c) => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; });
       const buttonsOneLine = Math.max(...mids) - Math.min(...mids) < 4;
       return {
         page: se.scrollHeight > innerHeight + 1 || se.scrollWidth > innerWidth + 1,
-        stage: over(document.querySelector(".stage")), story: over(document.getElementById("story")),
-        cut, lawOut, hidden, askOut, covered, asking: Boolean(bar) && !done, done, footerOverlap, buttonsOneLine, oneRow: Math.max(...parts.map((r) => r.top)) < Math.min(...parts.map((r) => r.bottom))
+        lawsCut, cut, lawOut, hidden, askOut, covered, asking: Boolean(bar) && !done, done, footerOverlap, buttonsOneLine, oneRow: Math.max(...parts.map((r) => r.top)) < Math.min(...parts.map((r) => r.bottom))
       };
     });
     // Every size in both languages, light and dark; the tightest size once more with text set 1 % of an
@@ -498,33 +517,33 @@ try {
               await page.waitForFunction(() => document.getElementById("panel")?.dataset.ready === "true", null, { timeout: 8000 });
               const fit = await page.evaluate(() => {
                 const p = document.getElementById("panel").getBoundingClientRect();
-                const steps = document.querySelector(".player").getBoundingClientRect();
+                const steps = document.querySelector(".vc-screen__head").getBoundingClientRect();
                 const map = document.querySelector(".stage").getBoundingClientRect();
                 const se = document.scrollingElement;
                 return { inside: p.top >= steps.bottom - 0.5 && p.bottom <= innerHeight + 0.5 && p.right <= innerWidth + 0.5 && p.left >= 0, mapInView: p.left >= map.right - 1, page: se.scrollHeight > innerHeight + 1 || se.scrollWidth > innerWidth + 1 };
               });
-              if (!fit.inside) problems.push("the list leaves the screen or covers the steps");
+              if (!fit.inside) problems.push("the list leaves the screen or covers the claim and the key figures");
               if (!fit.mapInView) problems.push("the list covers the law map");
               if (fit.page) problems.push("the page scrolls with a list open");
               if (theme === "light" && !wider) await page.screenshot({ path: path.join(out, `${width}x${height}-${lang}-list.png`) });
               await page.keyboard.press("Escape");
             }
             if (m.page) problems.push(`${name}: the page scrolls`);
-            if (m.stage) problems.push(`${name}: the law map overflows`);
-            if (m.story) problems.push(`${name}: the story overflows`);
+            // At 1280 × 720 the map may scroll inside its exhibit (Vici 2.0's screen); from 1366 × 768 every law shows.
+            if (m.lawsCut && !(width <= 1280 && height <= 720)) problems.push(`${name}: ${m.lawsCut} law(s) of the map out of view`);
             if (m.cut.length) problems.push(`${name}: cut text ${m.cut.join(", ")}`);
             if (m.lawOut.length) problems.push(`${name}: a law's count leaves its tile (${m.lawOut.join(", ")})`);
             if (m.hidden) problems.push(`${name}: ${m.hidden} decision button(s) out of view`);
-            if (m.askOut) problems.push(`${name}: the bar under the story is out of view`);
+            if (m.askOut) problems.push(`${name}: the decision bar is out of view`);
             if (m.covered) problems.push(`${name}: ${m.covered} option(s) not in full above the decision's bar`);
             if (m.asking === (name === "decided")) problems.push(`${name}: ${m.asking ? "a bar still asks after the decision" : "no bar asks"}`);
             if (m.done !== (name === "decided")) problems.push(`${name}: ${m.done ? "the bar says it is over before the decision" : "no bar says the story is over"}`);
-            if (!m.oneRow) problems.push(`${name}: the header wraps to a second row`);
-            if (!m.buttonsOneLine) problems.push(`${name}: the header's buttons wrap`);
-            if (m.footerOverlap) problems.push(`${name}: the sentence under the header runs into the byline`);
+            if (!m.oneRow) problems.push(`${name}: the band wraps to a second row`);
+            if (!m.buttonsOneLine) problems.push(`${name}: the band's buttons wrap`);
+            if (m.footerOverlap) problems.push(`${name}: the byline leaves the screen or runs into the foot's note`);
             if (theme === "light" && !wider && (name === "twice" || name === "decide" || name === "decided")) await page.screenshot({ path: path.join(out, `${width}x${height}-${lang}-${name}.png`) });
           }
-          check(!problems.length && !errors.length, `layout: ${width} × ${height}, ${lang.toUpperCase()}, ${theme}${wider ? ", text 1 % wider" : ""}: five steps and a decision fit without scrolling${problems.length ? `; ${problems.join("; ")}` : ""}${errors.length ? `; errors: ${errors.join("; ")}` : ""}`);
+          check(!problems.length && !errors.length, `layout: ${width} × ${height}, ${lang.toUpperCase()}, ${theme}${wider ? ", text 1 % wider" : ""}: five steps and a decision fit the screen: no page scroll, the band on one row, the laws, the options and the decision's button in view, the bar and the byline on the screen${problems.length ? `; ${problems.join("; ")}` : ""}${errors.length ? `; errors: ${errors.join("; ")}` : ""}`);
           await ctx.close();
         }
       }
@@ -541,7 +560,7 @@ try {
       // The bar keeps to the bottom of the screen at the top of the page, and at the end of the page it
       // leaves the step's last line in view above it.
       pinned.push(await page.evaluate(async () => {
-        const bar = ["ask", "decision-bar"].map((id) => document.getElementById(id)).find((el) => el.getClientRects().length);
+        const bar = document.getElementById("turn");
         window.scrollTo(0, 0);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const top = bar.getBoundingClientRect();
@@ -557,12 +576,16 @@ try {
     await page.evaluate(() => window.dutyRadar.goTo(4));
     await page.locator('#evidence input[name="choice"][value="merge"]').scrollIntoViewIfNeeded();
     await decideOn(page, "merge");
-    const footer = await page.evaluate(() => {
-      const range = document.createRange(); range.selectNodeContents(document.querySelector(".strip-note")); const note = range.getBoundingClientRect();
-      const by = document.querySelector(".app-strip .vc-byline").getBoundingClientRect();
-      return { overlap: note.right > by.left + 0.5 && by.right > note.left + 0.5 && note.bottom > by.top + 0.5 && by.bottom > note.top + 0.5, width: Math.round(note.width) };
+    // The byline ends the page, above the bar fixed to the bottom of the window.
+    const footer = await page.evaluate(async () => {
+      window.scrollTo(0, document.scrollingElement.scrollHeight);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const by = document.querySelector(".vc-screen__foot .vc-byline").getBoundingClientRect();
+      const bar = document.getElementById("turn").getBoundingClientRect();
+      const note = document.querySelector(".strip-note").getBoundingClientRect();
+      return { overlap: by.bottom > bar.top + 0.5, width: Math.round(note.width) };
     });
-    check(!sideways.length && (await view(page)).decision === "merge" && !footer.overlap && footer.width >= 300, `layout: at 375 px the page reflows without sideways scrolling, the decision can be taken and the sentence under the header (${footer.width} px wide) keeps clear of the byline${sideways.length ? `; sideways in ${sideways.join(", ")}` : ""}${footer.overlap ? "; the sentence runs into the byline" : ""}`);
+    check(!sideways.length && (await view(page)).decision === "merge" && !footer.overlap && footer.width >= 300, `layout: at 375 px the page reflows without sideways scrolling, the decision can be taken, the sentence under the claim is ${footer.width} px wide and the byline ends the page above the bar${sideways.length ? `; sideways in ${sideways.join(", ")}` : ""}${footer.overlap ? "; the bar covers the byline" : ""}`);
     check(pinned.every(Boolean), `layout: at 375 px the bar that asks keeps to the bottom of the screen at every step and leaves the end of the step in view above it (${pinned.map((x) => (x ? "✓" : "✗")).join("")})`);
     await page.screenshot({ path: path.join(out, "375-decided.png"), fullPage: true });
     await ctx.close();

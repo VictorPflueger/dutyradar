@@ -159,16 +159,19 @@ const pol = policyProblems(html);
 check(!pol.length, `policy: the page's security policy follows Vici's standard${pol.length ? `: ${pol.join("; ")}` : ""}`);
 const { readdirSync } = await import("node:fs");
 const sources = Object.fromEntries([["index.html", html], ...readdirSync(path.join(APP_ROOT, "js")).filter((f) => f.endsWith(".js")).map((f) => [`js/${f}`, readFileSync(path.join(APP_ROOT, "js", f), "utf8")])]);
-const STORES = ["js/lang.js", "js/main.js", "js/theme.js"];
+// Vici 2.0: vici-theme.js keeps the theme, so js/lang.js, which keeps the language, is the one file of the page's own.
+const STORES = ["js/lang.js"];
 const st = storageProblems(sources, { allow: STORES });
-check(!st.length, `storage: only ${STORES.join(", ")} touch web storage, for the language and the theme; nothing else is stored${st.length ? `: ${st.join("; ")}` : ""}`);
+check(!st.length, `storage: only ${STORES.join(", ")} touches web storage, for the language; nothing else is stored${st.length ? `: ${st.join("; ")}` : ""}`);
+const planted = storageProblems({ ...sources, "js/main.js": `${sources["js/main.js"]}\nlocalStorage.setItem("x", 1);` }, { allow: STORES });
+check(planted.length > 0, "control: a module that writes to local storage besides js/lang.js is caught");
 
 // ---- the checks can fail ----------------------------------------------------------------------------------
 check(guideProblems(project(html, "en").replace(/<dialog\b[^>]*vc-guide[\s\S]*?<\/dialog>/, "")).length > 0, "control: a page without its guide is caught");
-check(guideProblems(project(html, "de").replace("<div class=\"kpis\"", "<p class=\"vc-stat\" data-vc-kpi=\"Meldungen je Stunde\">48</p><div class=\"kpis\"")).some((p) => /Meldungen je Stunde/.test(p)), "control: a key figure the German guide never names is caught");
+check(guideProblems(project(html, "de").replace("<div class=\"vc-figures kpis\"", "<p class=\"vc-stat\" data-vc-kpi=\"Meldungen je Stunde\">48</p><div class=\"vc-figures kpis\"")).some((p) => /Meldungen je Stunde/.test(p)), "control: a key figure the German guide never names is caught");
 const unnamed = project(html, "en").replace(/<dialog\b[\s\S]*?<\/dialog>/, (d) => d.replace(/Relief at stake a year/gi, "Relief a year"));
 check(guideProblems(unnamed).some((p) => /Relief at stake a year/.test(p)), "control: an English guide that stops naming Relief at stake a year is caught");
-check(aiNoticeProblems(html.replace('<button type="button" class="vc-button play', '<button type="button" data-vc-live class="vc-button play')).length > 0, "control: a control that starts a live run without the AI notice is caught");
+check(aiNoticeProblems(html.replace('<button type="button" class="vc-button next', '<button type="button" data-vc-live class="vc-button next')).length > 0, "control: a control that starts a live run without the AI notice is caught");
 check(recordIdProblems(`${S.words(F, "en").steps.twice.agent} (${sandbox.window.DUTY_RADAR.cluster.id})`, IDS).length > 0 && IDS.length >= 40, `control: the cluster's id planted in the agent's words is caught, among ${IDS.length} ids`);
 check(bylineProblems(html.replace(/href="https:\/\/victorpflueger\.github\.io\/VIP\/index\.html"/, 'href="#"')).length > 0, "control: a byline without the website link is caught");
 check(writingProblems('<html lang="en-GB"><body><p>Fast — and robust.</p></body></html>').length > 0, "control: an em dash and a stock word are caught");

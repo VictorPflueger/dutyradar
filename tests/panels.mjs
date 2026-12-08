@@ -298,8 +298,8 @@ try {
       const quotes = Object.values(D.compare).flatMap((x) => [...x.who, ...x.what, ...x.when, ...x.whom, x.duty]);
       const wrong = c.quotes.filter((q) => { const d = quotes.find((x) => x.id === q.id); return !d || q.text !== d.text; });
       check(c.quotes.length >= 8 && !wrong.length, `compare: ${NAME[lang]}: ${c.quotes.length} quotes, each the law's text as data/story.js holds it${wrong.length ? `; off: ${wrong.map((q) => q.id).join(", ")}` : ""}`);
-      const say = lang === "de" ? /angenommen, nicht belegt/ : /assumed, not shown/;
-      check(say.test(c.verdict), `compare: ${NAME[lang]}: says plainly that the same businesses are assumed, not shown ("${c.verdict.slice(0, 90)}…")`);
+      const say = lang === "de" ? /angenommen, nicht belegt/ : /assumed, not proven/;
+      check(say.test(c.verdict), `compare: ${NAME[lang]}: says plainly that the same businesses are assumed, not proven ("${c.verdict.slice(0, 90)}…")`);
       await page.screenshot({ path: path.join(out, `compare-${lang}.png`) });
       errorsSeen.push(...errors);
       await ctx.close();
@@ -358,7 +358,7 @@ try {
       const upTo = lang === "de" ? "bis zu" : "up to";
       const assumed = lang === "de" ? /angenommen|Annahme/ : /assumed/;
       const off = [];
-      const tile = () => page.evaluate(() => { const t = document.getElementById("kpi-stake"); const pre = t.querySelector(".kpi-pre"); return { pre: pre && pre.getClientRects().length ? pre.textContent.trim() : "", main: t.querySelector(".kpi-main").textContent, note: t.querySelector(".kpi-note").textContent.replace(/\s+/g, " ").trim() }; });
+      const tile = () => page.evaluate(() => { const t = document.getElementById("kpi-stake"); const pre = t.querySelector(".kpi-pre"); return { pre: pre && pre.getClientRects().length ? pre.textContent.trim() : "", main: [...t.querySelector(".vc-stat__value").childNodes].filter((c) => !(c.nodeType === 1 && /vc-stat__(unit|was)/.test(c.className))).map((c) => c.textContent).join(""), note: t.querySelector(".kpi-note").textContent.replace(/\s+/g, " ").trim() }; });
       for (const [step, decision] of [[0, null], [1, null], [2, null], [3, null], [4, null], [4, "keep"], [4, "merge"], [4, "register_retrieval"]]) {
         await atStep(page, step, decision);
         const t = await tile();
@@ -400,8 +400,9 @@ try {
       const rungs = ["laws", "sections", "sentences", "duties", "types"];
       const counts = [F.laws, F.paragraphs, F.sentences, F.duties, Object.keys(D.totals.byType).length];
       const textOk = head.text === norm(S.asText(W[lang].evidence.stage)) && head.seps === 4 && head.opens.map((o) => o.open).join() === rungs.map((r) => `ladder:${r}`).join() && head.opens.every((o, i) => o.text.startsWith(fmt(counts[i], lang)));
-      // Nothing twice: the law list's head adds the date, none of the chain's counts.
-      const metaOk = head.meta === norm(S.asText(W[lang].evidence.meta)) && !/\d{3}/.test(head.meta.replace(/\d{4}$/, ""));
+      // Nothing twice: the law list's source line (Vici 2.0's exhibit source) adds the source and its date,
+      // none of the chain's counts.
+      const metaOk = head.meta === norm(S.asText(W[lang].screen.stageSource)) && head.meta.includes(S.asText(W[lang].evidence.meta).replace(/^(as of|Stand) /, "")) && !/\d{3}/.test(head.meta.replace(/\d{4}\.?$/, ""));
       check(textOk && metaOk && head.visible, `chain: ${NAME[lang]}: step 1 shows "${head.text}" without a click, each count a button to its rung; the law list's head adds only "${head.meta}"`);
       const off = [];
       for (const r of rungs) {
@@ -454,7 +455,7 @@ try {
       await openFrom(page, "#compare-open");
       const cmp = await page.evaluate(() => ({ law: [...document.querySelectorAll("#panel .quote-text")].map((q) => q.textContent).join(" "), line: (document.querySelector('#panel tr[data-row="auskunft"]')?.textContent || "").replace(/­/g, "").replace(/\s+/g, " ").trim() }));
       const why = lang === "de" ? /Bund und Länder/ : /federal and state/;
-      check(/Auskunftspflicht/.test(s3.law) && bare(s3.gloss).includes(want) && /Auskunftspflicht/.test(cmp.law) && bare(cmp.line) === want && why.test(want) && /§ 15 BStatG/.test(want), `auskunft: ${NAME[lang]}: where the law text says "Auskunftspflicht", at step 3 and in the comparison, one line says why the radar counts it as a reporting duty ("${want}")`);
+      check(/Auskunftspflicht/.test(s3.law) && bare(s3.gloss).includes(want) && /Auskunftspflicht/.test(cmp.law) && bare(cmp.line) === want && why.test(want) && /§ 15 (of the Federal Statistics Act|Bundesstatistikgesetz)/.test(want), `auskunft: ${NAME[lang]}: where the law text says "Auskunftspflicht", at step 3 and in the comparison, one line says why the radar counts it as a reporting duty ("${want}")`);
       await closePanel(page);
       errorsSeen.push(...errors);
       await ctx.close();
@@ -526,7 +527,7 @@ try {
         : `${n(f.duties)} duties › ${n(f.overlap.duties)} with overlapping items (${n(f.overlap.clusters)} clusters) › ${n(f.core.duties)} share more than master data (${n(f.core.clusters)} clusters) › ${n(f.priced.duties)} priced (${n(f.priced.clusters)} cluster) › cut only after approval`;
       check(s.text === funnel && s.opens.join() === "duties,clusters,clusters:core,compare", `step3: ${NAME[lang]}: the funnel "${s.text}", each count opening what it counts (${s.opens.join(", ")})`);
       check(s.label === norm(W[lang].evidence.twin) && s.laws.join() === "A,B" && (lang === "de" ? /^Für diese Demo gewählt/ : /^Chosen for this demo/).test(s.why) && s.why.includes(n(F.waiting)) && s.whyOpens.join() === "clusters" && !promising.length, `step3: ${NAME[lang]}: "${s.label}", A and B; why this one: "${s.why}"; no "most promising" on any step${promising.length ? ` (but at ${promising.join(", ")})` : ""}`);
-      const kpi = await page.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => { const of = k.querySelector(".kpi-of"); return { label: k.querySelector(".vc-stat__label").textContent.trim(), value: (k.querySelector(".kpi-main").textContent + (of && !of.hidden ? of.textContent : "")).replace(/\s+/g, " ").trim(), note: k.querySelector(".kpi-note").textContent.trim() }; }));
+      const kpi = await page.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => { const of = k.querySelector(".kpi-of"); return { label: k.querySelector(".vc-stat__label").textContent.trim(), value: ([...k.querySelector(".vc-stat__value").childNodes].filter((c) => !(c.nodeType === 1 && /vc-stat__(unit|was)/.test(c.className))).map((c) => c.textContent).join("") + (of && !of.hidden ? ` ${of.textContent.trim()}` : "")).replace(/\s+/g, " ").trim(), note: k.querySelector(".kpi-note").textContent.trim() }; }));
       const E4 = lang === "de" ? ["Überschneidungen", "203 von 745", "Prüfkandidaten, keine Streichliste", "Gestrichene Berichtspflichten"] : ["Overlaps", "203 of 745", "to check, not to cut", "Reporting duties cut"];
       check(kpi[0].label === E4[0] && kpi[0].value === E4[1] && kpi[0].note === E4[2] && kpi[2].label === E4[3], `step3: ${NAME[lang]}: the key figures read "${kpi[0].label} ${kpi[0].value}, ${kpi[0].note}" and "${kpi[2].label}" (E4)`);
       if (lang === "de") await page.screenshot({ path: path.join(out, "step3-de.png") });
@@ -542,7 +543,7 @@ try {
       const { page, ctx, errors } = await open(lang);
       await atStep(page, 3);
       const o = await page.evaluate(() => [...document.querySelectorAll("#evidence .opt")].map((li) => ({ type: li.dataset.type, detail: (li.querySelector(".opt-detail")?.textContent || "").replace(/\s+/g, " ").trim(), opens: li.querySelector("button[data-open]")?.dataset.open })));
-      const WHO = { merge: lang === "de" ? [/HdlDlStatG/, /Wirtschaftsministerium/, /Bundestag/, /Bundesrat/, /statistische Ämter/] : [/HdlDlStatG/, /economy ministry/, /Bundestag/, /Bundesrat/, /statistical offices/], register_retrieval: lang === "de" ? [/Statistikregister/, /Statistisches Bundesamt/, /Finanzämter/, /Arbeitsagentur/] : [/statistics register/, /statistical office/, /tax offices/, /employment agency/], keep: lang === "de" ? [/Fachressort/] : [/department/] };
+      const WHO = { merge: lang === "de" ? [/Handels- und Dienstleistungsstatistikgesetz/, /Wirtschaftsministerium/, /Bundestag/, /Bundesrat/, /statistische Ämter/] : [/Trade and Services Statistics Act/, /economy ministry/, /Bundestag/, /Bundesrat/, /statistical offices/], register_retrieval: lang === "de" ? [/Statistikregister/, /Statistisches Bundesamt/, /Finanzämter/, /Arbeitsagentur/] : [/statistics register/, /statistical office/, /tax offices/, /employment agency/], keep: lang === "de" ? [/Fachressort/] : [/department/] };
       const bad = o.filter((x) => !WHO[x.type]?.every((re) => re.test(x.detail)) || x.opens !== `derive:${x.type}`);
       check(o.length === 3 && !bad.length, `options: ${NAME[lang]}: each option names its rulebook or register and who acts, at its bar, and its amount opens it, keeping both included (${o.map((x) => `${x.type}: ${x.detail}`).join(" | ")})${bad.length ? `; off: ${bad.map((x) => x.type).join(", ")}` : ""}`);
       const info = {};
@@ -562,7 +563,7 @@ try {
         return !i || !i.first || i.happens.length < 40 || i.example !== H.example || i.duties.length !== 2 || !i.duties.every((d) => /§ \d+/.test(d)) || !i.heads.includes(want.basisLabel) || !i.heads.includes(H.actors) || i.open.length < 20
           || (type === "keep" ? i.price : i.price !== norm(x.derive(type).priceTitle));
       }).map(([type]) => type);
-      const notes = info.merge?.check.includes(lang === "de" ? "§ 9 Abs. 1 ProdGewStatG" : "§ 9 (1) ProdGewStatG") && info.register_retrieval?.check.includes(lang === "de" ? "Statistikregister" : "statistics register") && ["r-register", "r-take", "r-monthly"].every((id) => info.register_retrieval.quotes.includes(id)) && info.keep?.quotes.includes("a-purpose");
+      const notes = (lang === "de" ? /§ 9 Abs\. 1 (des Gesetzes über die Statistik im Produzierenden Gewerbe \()?ProdGewStatG/ : /§ 9 \(1\) (of the Production Statistics Act \()?ProdGewStatG/).test(info.merge?.check || "") && info.register_retrieval?.check.includes(lang === "de" ? "Statistikregister" : "statistics register") && ["r-register", "r-take", "r-monthly"].every((id) => info.register_retrieval.quotes.includes(id)) && info.keep?.quotes.includes("a-purpose");
       check(!off.length && notes, `options: ${NAME[lang]}: each option's panel begins with what happens, an example marked as one, the two duties with their sections, the rulebook or register, who acts and what is assumed or open; then where the figure comes from; the merge's draft and the register's name carry a note to check${off.length ? `; off: ${off.join(", ")}` : ""}${notes ? "" : "; a note or quote is missing"}`);
       // The same notes at the list of options and in the dossier.
       await openFrom(page, '#story-text button.count[data-open="options"]');

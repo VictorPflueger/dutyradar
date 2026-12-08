@@ -153,7 +153,7 @@ try {
       const p = await tab(ctx, `?guide=0&step=decide${lang === "de" ? "&lang=de" : ""}`);
       // The tiles answer first, so a row's value is what its tile shows on the first screen (the stake)
       // or after the merge (one duty cut).
-      const tilesNow = () => p.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => ({ name: k.querySelector(".vc-stat__label").textContent.replace(/\s+/g, " ").trim(), value: (k.querySelector(".kpi-main").textContent + (k.querySelector(".kpi-of")?.hidden === false ? k.querySelector(".kpi-of").textContent : "")).replace(/\s+/g, " ").trim() })));
+      const tilesNow = () => p.evaluate(() => [...document.querySelectorAll(".kpi")].map((k) => ({ name: k.querySelector(".vc-stat__label").textContent.replace(/\s+/g, " ").trim(), value: (() => { const v = k.querySelector(".vc-stat__value"); const of = k.querySelector(".kpi-of"); const n = [...v.childNodes].filter((c) => !(c.nodeType === 1 && /vc-stat__(unit|was)/.test(c.className))).map((c) => c.textContent).join(""); return (n + (of && !of.hidden ? ` ${of.textContent.trim()}` : "")).replace(/\s+/g, " ").trim(); })() })));
       const firstTiles = await tilesNow();
       await decideOn(p, "merge");
       const mergedTiles = await tilesNow();

@@ -33,6 +33,12 @@
   } catch (e) {
     /* storage blocked: vici.js opens the guide, as it does without storage */
   }
+  // The one place that keeps the language choice: js/main.js calls this when the person switches.
+  window.dutyRadarLang = {
+    remember: function (l) {
+      try { window.localStorage.setItem("dr.lang", l); } catch (e) { /* storage blocked: the address keeps it */ }
+    }
+  };
   if (lang === "de") {
     var status = document.getElementById("boot-status");
     if (status) status.textContent = "Pflichten-Radar startet…";

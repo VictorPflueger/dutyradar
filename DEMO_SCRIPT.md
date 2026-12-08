@@ -6,10 +6,10 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 
 1. Open <https://victorpflueger.github.io/dutyradar/> in a new tab: the guide opens by itself. For German, add `?lang=de`.
 2. `?guide=present` opens the talk track directly; `?guide=0` skips the guide.
-3. Close the guide with Start. Back to the start, the arrow right of the steps, clears a decision.
-4. Wherever the page waits, a bar under the story says “Your turn” and holds the one button, which names where it leads, such as “Next: Reading”: it runs the agent to the next step and stops there. A merlot ring pulses around the button three times, then stays as a frame. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
-5. Every count is a button. It opens what it counts beside the story and marks its laws on the map; Esc closes it. What each number counts, beside the steps, opens the ladder from law to decision.
-6. Keys: 1 to 5 for the steps, the arrows, Space for the button in the bar, Home for the start, Esc to close a list.
+3. Close the guide with Start. Start again, the round arrow in the band, clears a decision.
+4. Wherever the page waits, the bar under the exhibits says “Your turn” and holds the one button, which names where it leads, such as “Next: Reading”. It goes there at once; on Reading and Matching the map replays the step before and stops. Nothing moves on by itself. At the last step the bar asks for your decision; once you have decided, it says the story is over and offers Start again.
+5. Every count is a button. It opens what it counts beside the story and marks its laws on the map; Esc closes it. What each number counts, over the law map, opens the ladder from law to decision.
+6. Keys: 1 to 5 for the steps (unless a button outside the steps has the focus), the arrows, Space for the button in the bar, Home for the start, Esc to close a list.
 7. Once loaded the page needs no network: it talks to no server.
 
 ## Talk track
@@ -17,7 +17,7 @@ Five minutes, five steps. The talk track is the same as in the guide's last chap
 | Step | Do | Say |
 |---|---|---|
 | 1 Target | Point at the three figures. | "The target: a third fewer reporting duties. At stake: up to €1.51m a year." |
-| 2 Reading | Press Next, then open “745 duties”. | "Each count opens what it counts: here every duty, with its sentence." |
+| 2 Reading | Press Next, then open the story's “745”. | "Each count opens what it counts: here every duty, with its sentence." |
 | 3 Matching | Open “Compare and check”. | "An overlap prompts a check: of five criteria, four are open." |
 | 4 Pricing | Press the merge's amount. | "What happens, who acts, and where does it come from? Assumed: all 22,217 file both." |
 | 5 Decision | Choose the merge, then Approve merge. | "Only a person approves. Reporting duties cut: 1 of 107." |
@@ -29,7 +29,7 @@ To close: "47 more clusters are waiting. The agent finds them, people decide."
 | Schritt | Tun | Sagen |
 |---|---|---|
 | 1 Ziel | Auf die drei Kennzahlen zeigen. | „Ein Drittel weniger Berichtspflichten. Es geht um bis zu 1,51 Mio. € im Jahr.“ |
-| 2 Erfassung | Weiter drücken, dann „745 Pflichten“ öffnen. | „Jede Zahl öffnet, was sie zählt: hier jede Pflicht mit ihrem Satz.“ |
+| 2 Erfassung | Weiter drücken, dann die „745“ im Text öffnen. | „Jede Zahl öffnet, was sie zählt: hier jede Pflicht mit ihrem Satz.“ |
 | 3 Abgleich | „Vergleich und Prüfung“ öffnen. | „Eine Überschneidung wird geprüft: Vier von fünf Kriterien sind offen.“ |
 | 4 Bepreisung | Den Betrag beim Zusammenlegen drücken. | „Was passiert, wer handelt, und woher kommt der Betrag? Angenommen: Alle 22.217 melden doppelt.“ |
 | 5 Entscheidung | Zusammenlegen wählen, dann freigeben. | „Nur ein Mensch gibt frei. Gestrichene Berichtspflichten: 1 von 107.“ |
@@ -48,7 +48,7 @@ Zum Schluss: „47 weitere Bündel warten. Der Agent findet sie, Menschen entsch
 
 **Which duty types does the radar count?** Six, after PflichtenLichten: reporting, information, proof, documentation, control and evaluation duties. The ladder's table counts each at businesses and the administration. The target counts reporting duties, a third of 320, and documentation duties, half of 94; the radar counts the administration's 43 reporting duties in and leaves out information given on request.
 
-**Do the same businesses really file both reports?** That is assumed, not shown. The trade report asks businesses in trade and services; the production report asks producing sites, monthly those with 50 or more persons. Public counts cap the businesses in both at 22,217; the relief assumes all of them, so it reads “up to”. “Compare” shows the law's text.
+**Do the same businesses really file both reports?** That is assumed, not proven. The trade report asks businesses in trade and services; the production report asks producing sites, monthly those with 50 or more persons. Public counts cap the businesses in both at 22,217; the relief assumes all of them, so it reads “up to”. “Compare” shows the law's text.
 
 **Where do the 10 minutes come from, and why 12 after merging?** From the Destatis guide on compliance cost, Annex 4: five simple standard activities, 3 + 2 + 3 + 1 + 1 minutes. A merged report takes longer by the share of items the second report adds, one item of five: 10 + 10 × 1/5 = 12.
 

@@ -128,6 +128,7 @@ export function explain(F, lang) {
     to: (r) => recipientName(r, lang),
     item: (id) => itemName(id, lang),
     loading: de ? "Die Liste lädt…" : "Loading the list…",
+    cut: (d) => (d === "keep" ? (de ? "Beide behalten: Keine dieser Pflichten ist gestrichen." : "Both kept: none of these duties is cut.") : d ? (de ? "Ihre Freigabe streicht 1 davon: eine der beiden Monatsmeldungen des bepreisten Bündels (A und B), wie das Dossier festhält." : "Your approval cuts 1 of these: one of the two monthly reports of the priced cluster (A and B), as the dossier records.") : (de ? "Gestrichen ist noch keine: Erst eine Freigabe streicht eine. Das Ziel sind 107 der 320." : "None of these is cut yet: only an approval cuts one. The target is 107 of the 320.")),
     failed: de ? "Die Liste ließ sich nicht laden. Laden Sie die Seite neu." : "The list didn't load. Reload the page.",
     more: (x) => (de ? `${n(x)} weitere anzeigen` : `Show ${n(x)} more`)
   };
@@ -184,12 +185,12 @@ export function explain(F, lang) {
   const onlyB = B.items.filter((i) => !c.shared.some((x) => x.id === i.id)).map((i) => itemName(i.id, lang));
   const row = (id, label, cells, wide = false) => ({ id, label, cells, wide });
   const cal = D.calibration;
-  const STATUS = { shown: de ? "belegt" : "shown", assumed: de ? "angenommen" : "assumed", open: de ? "offen" : "open" };
+  const STATUS = { shown: de ? "belegt" : "proven", assumed: de ? "angenommen" : "assumed", open: de ? "offen" : "open" };
   const CRITERIA = {
     units: [de ? "Dieselben Betriebe" : "The same businesses", de ? `Höchstens ${n(cal.cap)} nach amtlichen Zählungen; dass alle beide Meldungen abgeben, ist angenommen.` : `At most ${n(cal.cap)} by public counts; that all of them file both is assumed.`],
     unit: [de ? "Dieselbe Erhebungseinheit" : "The same survey unit", de ? "A fragt rechtliche Einheiten (§ 3 Abs. 1 HdlDlStatG), B Betriebe (§ 2 ProdGewStatG)." : "A asks legal units (§ 3 (1) HdlDlStatG), B sites (§ 2 ProdGewStatG)."],
     items: [de ? "Dieselben Angaben, gleich abgegrenzt" : "The same items, defined alike", de ? `Teilweise: ${n(shared.length)} von ${n(B.items.length)} Angaben heißen gleich, aber A fragt den Umsatz nach Bundesländern gegliedert (§ 6 HdlDlStatG).` : `Partly: ${n(shared.length)} of ${n(B.items.length)} items share a name, but A asks turnover by Land (§ 6 HdlDlStatG).`],
-    binding: [de ? "Keine zwingende Vorgabe" : "No binding rule", de ? "Die Handelserhebungen dienen auch der Erfüllung von EU-Vorgaben:" : "The trade surveys also deliver what EU law asks for:", Q.purpose],
+    binding: [de ? "Keine zwingende Vorgabe" : "No binding rule", de ? "Die Handelserhebungen dienen auch der Erfüllung von Vorgaben der EU:" : "The trade surveys also deliver what EU law asks for:", Q.purpose],
     person: [de ? "Freigabe durch einen Menschen" : "Approval by a person", de ? "Erst in Schritt 5." : "Only at step 5."]
   };
   const criteria = (decision = null) => ev.criteria(decision).map(({ id, status }) => ({ id, status, statusLabel: STATUS[status], name: CRITERIA[id][0], text: id === "person" && decision ? (de ? "In Schritt 5 entschieden." : "Decided at step 5.") : CRITERIA[id][1], quote: CRITERIA[id][2] ? quote(CRITERIA[id][2]) : null }));
@@ -201,7 +202,7 @@ export function explain(F, lang) {
     rows: [
       row("law", de ? "Was der Gesetzestext zeigt" : "What the law text shows", [{ text: de
         ? `Dieselben Unternehmen sind angenommen, nicht belegt. A fragt Unternehmen in Handel und Dienstleistungen über Größenschwellen, B produzierende Betriebe ab 50 tätigen Personen. Beide treffen dasselbe Unternehmen nur, wo ein Handels- oder Dienstleistungsunternehmen einen solchen Betrieb hat. Wie viele das sind, sagt das Gesetz nicht; amtliche Zählungen begrenzen sie auf ${n(cal.cap)}.`
-        : `The same businesses are assumed, not shown. A asks businesses in trade and services above size thresholds, B asks producing sites with 50 or more persons. Both reach the same business only where a trade or services business runs such a site. The law doesn't say how many do; public counts cap them at ${n(cal.cap)}.` }], true),
+        : `The same businesses are assumed, not proven. A asks businesses in trade and services above size thresholds, B asks producing sites with 50 or more persons. Both reach the same business only where a trade or services business runs such a site. The law doesn't say how many do; public counts cap them at ${n(cal.cap)}.` }], true),
       row("agent", de ? "Lesart des Agenten" : "The agent's reading", [{ text: de
         ? `Für beide dieselben Adressaten und dieselbe Grundgesamtheit: Unternehmen in den Stichproben der Unternehmensstatistiken, bis zu ${n(c.population.units)}. ${n(shared.length)} von ${n(B.items.length)} Angaben gemeinsam: ${shared.join(", ")}; ${onlyB.join(", ")} nur in B. Sicherheit ${num(c.confidence, lang, 2)}.`
         : `The same addressees and the same population for both: businesses in the samples of the business statistics, up to ${n(c.population.units)}. ${n(shared.length)} of ${n(B.items.length)} items shared: ${shared.join(", ").toLowerCase()}; ${onlyB.join(", ").toLowerCase()} only in B. Confidence ${num(c.confidence, lang, 2)}.` }], true),
@@ -253,12 +254,12 @@ export function explain(F, lang) {
     },
     keep: {
       happens: de ? `Beide Meldungen bleiben. ${euros(0, lang)} Entlastung, keine Umsetzungskosten, kein Risiko für die Statistik.` : `Both reports stay. ${euros(0, lang)} of relief, no cost to implement, no risk to the statistics.`,
-      example: de ? "Das Fachressort begründet, dass die Handelserhebungen auch EU-Vorgaben erfüllen; beide Meldungen bleiben, und die Pflicht steht in der Übersicht der beibehaltenen Berichtspflichten." : "The department states that the trade surveys also deliver what EU law asks for; both reports stay, and the duty goes on the list of reporting duties kept.",
+      example: de ? "Das Fachressort begründet, dass die Handelserhebungen auch Vorgaben der EU erfüllen; beide Meldungen bleiben, und die Pflicht steht in der Übersicht der beibehaltenen Berichtspflichten." : "The department states that the trade surveys also deliver what EU law asks for; both reports stay, and the duty goes on the list of reporting duties kept.",
       duties: [member(A, de ? "bleibt" : "stays"), member(B, de ? "bleibt" : "stays")],
       basisLabel: de ? "Warum eine Entscheidung nötig ist" : "Why it needs a decision",
       basis: de ? "Nach den Eckpunkten für ein Berichtsentlastungsgesetz (Kabinett, 2. Dezember 2026) sollen Berichtspflichten entfallen, deren Erforderlichkeit niemand begründet: Die Beweislast liegt bei dem, der eine Pflicht behalten will, und unbegründete Pflichten sollen zum 1. Januar 2028 außer Kraft treten. Als erforderlich gelten insbesondere Vorgaben des EU-Rechts und des Völkerrechts, verfassungsrechtlich gebotene Pflichten und der Schutz eines wichtigen Gemeinwohlbelangs. Beibehalten ist also eine begründete Entscheidung." : "Under the cabinet's key points for a reporting relief act (2 December 2026), reporting duties are to lapse when nobody shows they are needed: the burden of proof lies with whoever wants to keep a duty, and duties without a reason are to lapse on 1 January 2028. Needed are above all what EU law and international law ask for, duties the constitution demands and the protection of an important public interest. Keeping both is therefore a decision with a reason.",
       sources: [{ text: de ? "Bundesregierung: Weniger Berichtspflichten, 2. Dezember 2026" : "Federal Government: fewer reporting duties, 2 December 2026", url: LINKS.relief }, { text: de ? "Erster Fortschrittsbericht zur Föderalen Modernisierungsagenda, 25. Juni 2026: Bund und Länder erstellen Übersichten der Berichtspflichten, die ausnahmsweise bleiben" : "First progress report on the modernisation agenda, 25 June 2026: the federal and state governments list the reporting duties that stay by exception", url: LINKS.progress }],
-      reason: de ? "Begründung hier: Die Handelserhebungen dienen nach § 1 Abs. 1 Nr. 2 HdlDlStatG auch der Erfüllung von EU-Vorgaben. Das Dossier hält sie fest, als vom Fachressort zu bestätigen." : "The reason here: under § 1 (1) no. 2 HdlDlStatG the trade surveys also deliver what EU law asks for. The dossier records it, for the department to confirm.",
+      reason: de ? "Begründung hier: Die Handelserhebungen dienen nach § 1 Abs. 1 Nr. 2 HdlDlStatG auch der Erfüllung von Vorgaben der EU. Das Dossier hält sie fest, als vom Fachressort zu bestätigen." : "The reason here: under § 1 (1) no. 2 HdlDlStatG the trade surveys also deliver what EU law asks for. The dossier records it, for the department to confirm.",
       quotes: [quote(Q.purpose)],
       actors: de ? "Das Fachressort begründet; die Pflicht kommt in die Übersicht der beibehaltenen Pflichten." : "The department gives the reason; the duty goes on the list of duties kept.",
       open: de ? "Richtig, wenn die Prüfkriterien zeigen, dass die Überschneidung nicht trägt. Offen: ob auch die Produktionsmeldung bleiben muss; das prüft das Fachressort." : "Right when the criteria show that the overlap doesn't hold. Open: whether the production report must stay too; the department checks."

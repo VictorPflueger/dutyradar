@@ -86,7 +86,8 @@ const LAB = ["js/engine", "js/tools", "js/llm", "js/i18n", "data/corpus", "data/
 const left = LAB.filter(exists);
 check(!left.length, `lab: none of 1.0.0's engines, tools, runs, law snapshot, config or plan in the tree${left.length ? `; still here: ${left.join(", ")}` : ""}`);
 const top = readdirSync(APP_ROOT).filter((f) => !f.startsWith(".")).sort();
-const WANT = ["DATA_SOURCES.md", "DEMO_SCRIPT.md", "DESIGN.md", "README.md", "REVIEW.md", "css", "data", "favicon.svg", "index.html", "js", "tests", "tools", "vici"];
+// history/ holds the gate ledger of the move to Vici 2.0 (3.0.0) and its oracles, for the next rework to run again.
+const WANT = ["DATA_SOURCES.md", "DEMO_SCRIPT.md", "DESIGN.md", "README.md", "REVIEW.md", "css", "data", "favicon.svg", "history", "index.html", "js", "tests", "tools", "vici"];
 check(JSON.stringify(top) === JSON.stringify(WANT), `lab: the top level holds the page, its folders and five documents, the reviews' record among them (${top.join(", ")})`);
 
 // ---- vici/ -----------------------------------------------------------------------------------------
@@ -115,9 +116,10 @@ if (!dir) {
   const full = (() => { try { return execFileSync("git", ["-C", dir, "rev-parse", "--verify", "--quiet", `${commit}^{commit}`], { encoding: "utf8" }).trim(); } catch { return null; } })();
   check(!!workflowRef && workflowRef === full, `vici: CI checks ViciDesign out at the same commit (${workflowRef ? workflowRef.slice(0, 7) : "none"}${workflowRef && workflowRef !== full ? `, but ${commit} is ${full}` : ""})`);
 }
-// What Vici ships, the app takes from Vici: the guide, the byline, the stepper, the pause icon.
+// What Vici ships, the app takes from Vici: the guide, the byline, the screen, the decision bar, the theme
+// script. Vici 2.0 removed Pause with the walk it paused; 3.0.0 has no pause icon (Vici's autoAdvanceProblems).
 const appCss = read("css/app.css");
-check(!/data:image\/svg\+xml/.test(appCss) && !/\.vc-guide__chapter\s*>\s*h3:focus/.test(appCss) && /vc-icon--pause/.test(read("js/main.js")) && /class="vc-dialog vc-guide"/.test(html) && /class="vc-byline"/.test(html), "vici: the app draws no icon of its own and takes the guide, the byline and the pause icon from Vici");
+check(!/data:image\/svg\+xml/.test(appCss) && !/\.vc-guide__chapter\s*>\s*h3:focus/.test(appCss) && !/vc-icon--pause/.test(read("js/main.js")) && /class="vc-dialog vc-guide"/.test(html) && /class="vc-byline"/.test(html) && /<body class="vc-screen"/.test(html) && /class="vc-turn\b/.test(html) && /src="vici\/dist\/vici-theme\.js"/.test(html), "vici: the app draws no icon of its own and takes the guide, the byline, the screen, the decision bar and the theme script from Vici, with no pause icon");
 
 let failed = 0;
 for (const [ok, what] of results) { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); if (!ok) failed += 1; }

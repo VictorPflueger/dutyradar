@@ -58,9 +58,13 @@ async function hexagonTour(page, visit, lang) {
 
 /**
  * Allowed round things, each with its reason: { file or state, match (a substring of the finding),
- * reason }. Empty: nothing in the app is round.
+ * reason }. Vici 2.0 dropped the hexagon for square corners and allows round only for a radio dot, a
+ * switch thumb, a spinner and the ring orbit (ViciDesign scripts/lib/shape.mjs, ROUND_ALLOWED). The
+ * decision's options are Vici's own .vc-radio, so its round dot is allowed.
  */
-const EXCEPTIONS = [];
+const EXCEPTIONS = [
+  { state: "decide", match: "input: corner radius 50% on 20×20 px", reason: "Vici 2.0's .vc-radio dot, allowed by its shape rule (ROUND_ALLOWED: radio dot)" }
+];
 
 const SKIP_DIRS = new Set(["vici", "tests", "tools", "node_modules", ".git", ".github"]);
 const KINDS = { ".css": "css", ".html": "html", ".svg": "svg", ".js": "js", ".mjs": "js" };
@@ -332,7 +336,7 @@ if (!filesOnly) {
 
 console.log(report.join("\n"));
 if (failures.length) {
-  console.error(`\n${failures.map((f) => `✗ ${f}`).join("\n")}\n\n${failures.length} round thing(s) or failed self-test(s). Make them hexagons (Vici's --vc-hex, vc-hex, vc-capsule, vc-cell), or add an exception with its reason.`);
+  console.error(`\n${failures.map((f) => `✗ ${f}`).join("\n")}\n\n${failures.length} round thing(s) or failed self-test(s). Give them square corners (Vici 2.0's radius tokens), or add an exception with its reason.`);
   process.exit(1);
 }
 console.log(`\nNothing round in ${NAME}.\nHEXAGON OK`);
