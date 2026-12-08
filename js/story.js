@@ -358,7 +358,7 @@ export function words(F, lang) {
       hint: de ? `${n(F.clustered)} Pflichten in ${n(F.clusters)} Bündeln` : `${n(F.clustered)} duties in ${n(F.clusters)} clusters`,
       title: de ? `${n(F.clustered)} Pflichten überschneiden sich, gestrichen ist noch keine` : `${n(F.clustered)} duties overlap; none of them is cut yet`,
       mark: de ? `${n(F.clustered)} Pflichten` : `${n(F.clustered)} duties`,
-      caption: de ? `Vom Fund zur Prüfung: ein Bündel von ${n(F.clusters)}` : `From finding to checking: one cluster of ${n(F.clusters)}`,
+      caption: de ? `Vom Fund zur Prüfung: eines der ${n(F.clusters)} Bündel` : `From finding to checking: one of the ${n(F.clusters)} clusters`,
       // The funnel (A3): from every duty to the one a person may cut, each count opening what it counts.
       text: chain(
         c1(de ? `${n(fu?.duties ?? F.duties)} Pflichten` : `${n(fu?.duties ?? F.duties)} duties`, "duties"),
@@ -510,7 +510,7 @@ export function words(F, lang) {
     official: de ? "Konsolidierte Fassung von gesetze-im-internet.de, nicht amtlich." : "Consolidated text from gesetze-im-internet.de, not the official version.",
     newTab: de ? "öffnet in einem neuen Tab" : "opens in a new tab",
     // Step 3 shows one cluster of 48 and says why this one (R2, as 1.0.0 chose it): no ranking stands behind it.
-    twin: de ? `Ein Bündel von ${n(F.clusters)}: Pflicht A und Pflicht B` : `One cluster of ${n(F.clusters)}: duty A and duty B`,
+    twin: de ? `Eines der ${n(F.clusters)} Bündel: Pflicht A und Pflicht B` : `One of the ${n(F.clusters)} clusters: duty A and duty B`,
     why: de
       ? parts`Für diese Demo gewählt, als einziges Bündel mit nur monatlichen Pflichten aus zwei Gesetzen. Die ${c1(`${n(F.waiting)} anderen`, "clusters")} sind nicht bepreist.`
       : parts`Chosen for this demo as the only cluster of monthly duties from two acts. The ${c1(`other ${n(F.waiting)}`, "clusters")} are not priced.`,

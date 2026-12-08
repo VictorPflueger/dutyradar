@@ -34,8 +34,8 @@ The page opens with How it works, Vici's guide; its last chapter is the talk tra
 | Step | The screen | What to open |
 |---|---|---|
 | 1 Target | The official targets and what the radar counts; 31 laws, none read yet | The chain of terms over the map; the three key figures |
-| 2 Reading | The laws fill in with their duties; one duty with its sentence and section | "745 duties": every duty with its sentence |
-| 3 Matching | The funnel; one cluster of 48, duty A and duty B, why this one, the items asked in both | "Compare and check": the criteria, then the law's text |
+| 2 Reading | The laws fill in with their duties; one duty with its sentence and section | The story's "745": every duty with its sentence |
+| 3 Matching | The funnel; one of the 48 clusters, duty A and duty B, why this one, the items asked in both | "Compare and check": the criteria, then the law's text |
 | 4 Pricing | Three options, each with its rulebook or register and who acts | An option's amount: what happens, then where the figure comes from |
 | 5 Decision | Three options of equal weight; the one button records the choice | The dossier entry and the key figures that move |
 
